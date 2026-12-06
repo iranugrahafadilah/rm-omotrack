@@ -71,7 +71,7 @@ if [ ! -f "$KS" ]; then
 fi
 
 "$BT/apksigner" sign --ks "$KS" --ks-pass pass:omotrack --key-pass pass:omotrack \
-  --out "$ROOT/OmoTrack-1.2.apk" "$OUT/aligned.apk"
-"$BT/apksigner" verify --print-certs "$ROOT/OmoTrack-1.2.apk" | head -3
-rm -f "$ROOT/OmoTrack-1.1.apk"
-ls -lh "$ROOT/OmoTrack-1.2.apk"
+  --out "$ROOT/OmoTrack-1.3.apk" "$OUT/aligned.apk"
+"$BT/apksigner" verify --print-certs "$ROOT/OmoTrack-1.3.apk" | head -3
+rm -f "$ROOT/OmoTrack-1.2.apk"
+ls -lh "$ROOT/OmoTrack-1.3.apk"

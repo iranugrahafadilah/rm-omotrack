@@ -123,6 +123,12 @@
   .trip-head .sub{margin:10px 0 0; font-size:13px; color:var(--muted); max-width:52ch}
   .trip-head .sub a{color:var(--route)}
 
+  .trip-geo{display:flex; gap:18px; flex-wrap:wrap; margin:12px 0 0; font-size:12px; color:var(--muted); line-height:1.5}
+  .trip-geo b{font-weight:600; color:var(--ink); margin-right:4px}
+  .trip-geo a{color:var(--route); text-decoration:none}
+  .trip-geo a:hover{text-decoration:underline}
+  .field .geo-note{margin:6px 0 0; font-size:11px; line-height:1.45}
+
   /* ---------- ribbon ---------- */
   .ribbon-scroll{overflow-x:auto; margin:26px 0 4px; padding-bottom:6px}
   .ribbon-scroll::-webkit-scrollbar{height:6px}
@@ -427,11 +433,21 @@
     <div class="field-row">
       <div class="field">
         <label for="f-from">Dari</label>
-        <input id="f-from" name="from" required placeholder="Yogyakarta">
+        <span class="place-row">
+          <input id="f-from" name="from" required placeholder="Yogyakarta">
+          <button type="button" class="mini" data-tripgeo="from">Tandai</button>
+        </span>
+        <input type="hidden" name="fromLat"><input type="hidden" name="fromLng"><input type="hidden" name="fromAcc">
+        <p class="geo-note" id="geoFromNote">Lokasi awal belum ditandai.</p>
       </div>
       <div class="field">
         <label for="f-to">Ke</label>
-        <input id="f-to" name="to" required placeholder="Bandung">
+        <span class="place-row">
+          <input id="f-to" name="to" required placeholder="Bandung">
+          <button type="button" class="mini" data-tripgeo="to">Tandai</button>
+        </span>
+        <input type="hidden" name="toLat"><input type="hidden" name="toLng"><input type="hidden" name="toAcc">
+        <p class="geo-note" id="geoToNote">Lokasi tujuan belum ditandai.</p>
       </div>
     </div>
     <div class="field-row">
@@ -484,6 +500,36 @@
     var n = Number(v);
     if (!isFinite(n)) return 0;
     return Math.max(0, Math.min(100, n));
+  }
+  function numOrNull(v){
+    var s = String(v == null ? '' : v).trim();
+    if (s === '') return null;
+    var n = Number(s);
+    return isFinite(n) ? n : null;
+  }
+  /* Minta satu titik GPS: dipakai untuk titik awal/tujuan trip, catatan, dan dokumentasi. */
+  function requestGeo(btn, note, onDone){
+    if (!navigator.geolocation){
+      note.textContent = 'Perangkat ini tidak menyediakan layanan lokasi.';
+      return;
+    }
+    note.textContent = 'Mengambil titik lokasi…';
+    btn.disabled = true;
+    navigator.geolocation.getCurrentPosition(function(pos){
+      btn.disabled = false;
+      var lat = Number(pos.coords.latitude.toFixed(6));
+      var lng = Number(pos.coords.longitude.toFixed(6));
+      var acc = Math.round(pos.coords.accuracy || 0);
+      onDone(lat, lng, acc);
+      note.innerHTML = '<span class="live">Titik tersimpan</span> ' +
+        lat.toFixed(5) + ', ' + lng.toFixed(5) + (acc ? ' (±' + acc + ' m)' : '') +
+        ' <a href="https://www.google.com/maps?q=' + lat + ',' + lng + '" target="_blank" rel="noopener">lihat di peta</a>';
+    }, function(err){
+      btn.disabled = false;
+      note.textContent = err && err.code === 1
+        ? 'Izin lokasi ditolak. Aktifkan izin lokasi untuk aplikasi ini, lalu coba lagi.'
+        : 'Titik lokasi belum didapat. Cari tempat terbuka dan coba lagi.';
+    }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
   }
   function toast(msg){
     var el = document.getElementById('toast');
@@ -542,7 +588,10 @@
   function pointsOf(trip){
     var pts = [{
       id: 'start', place: trip.from || 'Titik awal', km: 0,
-      pct: clampPct(trip.startPct), chargeTo: null, note: ''
+      pct: clampPct(trip.startPct), chargeTo: null, note: '',
+      lat: trip.fromLat == null ? null : Number(trip.fromLat),
+      lng: trip.fromLng == null ? null : Number(trip.fromLng),
+      acc: trip.fromAcc == null ? null : Number(trip.fromAcc)
     }];
     (trip.checkpoints || []).forEach(function(c){
       pts.push({
@@ -955,6 +1004,20 @@
       '</li>';
     }).join('');
 
+    var geoBits = [];
+    function coordLink(lat, lng, acc){
+      return '<a href="https://www.google.com/maps?q=' + lat + ',' + lng + '" target="_blank" rel="noopener">' +
+        Number(lat).toFixed(5) + ', ' + Number(lng).toFixed(5) + '</a>' +
+        (acc ? ' (±' + Math.round(acc) + ' m)' : '');
+    }
+    if (t.fromLat != null && t.fromLng != null && isFinite(t.fromLat) && isFinite(t.fromLng)){
+      geoBits.push('<span><b>Mulai</b>' + coordLink(t.fromLat, t.fromLng, t.fromAcc) + '</span>');
+    }
+    if (t.toLat != null && t.toLng != null && isFinite(t.toLat) && isFinite(t.toLng)){
+      geoBits.push('<span><b>Tujuan</b>' + coordLink(t.toLat, t.toLng, t.toAcc) + '</span>');
+    }
+    var geoLine = geoBits.length ? '<p class="trip-geo">' + geoBits.join('') + '</p>' : '';
+
     host.innerHTML =
       '<div class="trip-head">' +
         '<div>' +
@@ -965,6 +1028,7 @@
             (st.points.length - 1) + ' pemberhentian tercatat. ' +
             '<a href="#" data-goto-media>' + (docCount ? docCount + ' dokumentasi di album trip' : 'Belum ada dokumentasi') + '</a>' +
           '</p>' +
+          geoLine +
         '</div>' +
         '<button class="btn ghost small" data-del-trip>Hapus trip</button>' +
       '</div>' +
@@ -1253,6 +1317,8 @@
       to: 'Bandung',
       date: new Date().toISOString().slice(0, 10),
       startPct: 100,
+      fromLat: -7.79558, fromLng: 110.36949, fromAcc: 12,
+      toLat: -6.91746, toLng: 107.61912, toAcc: 18,
       checkpoints: [
         {id: uid(), place: 'Kebumen',   km: 95,  pct: 64, chargeTo: null, lat: -7.6736, lng: 109.6519, acc: 14, note: 'Berhenti sebentar, tidak mengisi daya.', at: ''},
         {id: uid(), place: 'Purwokerto', km: 182, pct: 31, chargeTo: 94,  lat: -7.4243, lng: 109.2392, acc: 9,  note: 'Isi daya di SPKLU, makan siang.', at: ''},
@@ -1274,12 +1340,27 @@
     tripForm.reset();
     document.getElementById('f-start').value = '100';
     document.getElementById('f-date').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('geoFromNote').textContent = 'Lokasi awal belum ditandai.';
+    document.getElementById('geoToNote').textContent = 'Lokasi tujuan belum ditandai.';
     if (typeof dialog.showModal === 'function') dialog.showModal();
     else dialog.setAttribute('open', '');
   }
 
   document.getElementById('newTripBtn').onclick = openTripDialog;
   document.getElementById('cancelTrip').onclick = function(){ dialog.close(); };
+
+  /* Titik GPS untuk titik awal dan tujuan trip. */
+  document.querySelectorAll('#tripDialog [data-tripgeo]').forEach(function(btn){
+    btn.onclick = function(){
+      var which = btn.dataset.tripgeo;
+      var note = document.getElementById(which === 'from' ? 'geoFromNote' : 'geoToNote');
+      requestGeo(btn, note, function(lat, lng, acc){
+        tripForm.querySelector('input[name="' + which + 'Lat"]').value = lat.toFixed(6);
+        tripForm.querySelector('input[name="' + which + 'Lng"]').value = lng.toFixed(6);
+        tripForm.querySelector('input[name="' + which + 'Acc"]').value = String(acc);
+      });
+    };
+  });
 
   tripForm.onsubmit = function(ev){
     ev.preventDefault();
@@ -1296,6 +1377,12 @@
       to: to,
       date: String(f.get('date') || ''),
       startPct: clampPct(f.get('startPct')),
+      fromLat: numOrNull(f.get('fromLat')),
+      fromLng: numOrNull(f.get('fromLng')),
+      fromAcc: numOrNull(f.get('fromAcc')),
+      toLat: numOrNull(f.get('toLat')),
+      toLng: numOrNull(f.get('toLng')),
+      toAcc: numOrNull(f.get('toAcc')),
       checkpoints: [],
       docs: []
     };
