@@ -8,36 +8,39 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="manifest" href="./manifest.webmanifest">
-<meta name="theme-color" content="#13201c">
+<meta name="theme-color" content="#0f1a16">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="OmoTrack">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <style>
   :root{
-    --bg:#e5eae8;
-    --sheet:#fbfcfa;
-    --ink:#13201c;
-    --muted:#5d6d68;
-    --line:#c7d2ce;
-    --route:#1f5e88;
-    --charge:#b0700a;
-    --ok:#2b7a5b;
+    --paper:#e7ebe6;
+    --sheet:#fcfdfa;
+    --ink:#0f1a16;
+    --muted:#59665f;
+    --line:#cbd4ce;
+    --route:#1b5a77;
+    --batt:#a96a06;
+    --ok:#2a7355;
+    --wash:#eef1ec;
   }
   *{box-sizing:border-box}
   html,body{margin:0}
   body{
     font-family:'Archivo',ui-sans-serif,system-ui,sans-serif;
-    background:var(--bg); color:var(--ink);
+    background:var(--paper); color:var(--ink);
+    font-size:14px; line-height:1.5;
     font-variant-numeric:tabular-nums;
     -webkit-font-smoothing:antialiased;
     min-height:100vh;
   }
-  button{font:inherit;color:inherit}
+  button{font:inherit; color:inherit}
+  svg{display:block}
 
   .app{
     display:grid;
-    grid-template-columns:270px minmax(0,1fr);
+    grid-template-columns:272px minmax(0,1fr);
     grid-template-rows:auto minmax(0,1fr);
     min-height:100vh;
   }
@@ -45,24 +48,46 @@
   /* ---------- top bar ---------- */
   .top{
     grid-column:1/-1;
-    display:flex; align-items:center; gap:20px;
-    padding:16px 26px;
+    position:sticky; top:0; z-index:20;
+    display:flex; align-items:center; gap:16px;
+    padding:11px 24px;
     border-bottom:1px solid var(--line);
     background:var(--sheet);
   }
-  .brand{font-weight:700; font-size:17px; letter-spacing:-.02em}
-  .brand i{color:var(--charge); font-style:normal}
-  .top p{margin:0; font-size:13px; color:var(--muted)}
+  .brand{font-size:16px; font-weight:500; letter-spacing:-.02em}
+  .brand b{font-weight:700}
   .top .spacer{flex:1}
+  .top .tagline{font-size:12.5px; color:var(--muted)}
+
+  .viewswitch{
+    display:flex; gap:2px; padding:2px;
+    background:var(--wash); border:1px solid var(--line); border-radius:3px;
+  }
+  .viewswitch button{
+    border:0; background:transparent; border-radius:2px;
+    padding:5px 11px; font-size:12.5px; font-weight:600; color:var(--muted);
+    cursor:pointer; white-space:nowrap;
+  }
+  .viewswitch button:hover{color:var(--ink)}
+  .viewswitch button[aria-selected="true"]{
+    background:var(--sheet); color:var(--ink);
+    box-shadow:inset 0 0 0 1px var(--line);
+  }
 
   .btn{
-    background:var(--ink); color:#fff; border:0; border-radius:2px;
-    padding:9px 16px; font-weight:600; font-size:13.5px; cursor:pointer;
+    background:var(--ink); color:#fff; border:1px solid var(--ink); border-radius:2px;
+    padding:8px 15px; font-weight:600; font-size:13px; cursor:pointer;
   }
-  .btn:hover{background:#20302b}
-  .btn.ghost{background:transparent; color:var(--ink); border:1px solid var(--line)}
-  .btn.ghost:hover{border-color:var(--muted); background:#fff}
-  .btn.small{padding:6px 11px; font-size:12.5px}
+  .btn:hover{background:#22322b; border-color:#22322b}
+  .btn.ghost{background:transparent; color:var(--ink); border-color:var(--line)}
+  .btn.ghost:hover{background:#fff; border-color:var(--muted)}
+  .btn.small{padding:5px 10px; font-size:12.5px}
+  .mini{
+    background:transparent; border:1px solid var(--line); border-radius:2px;
+    padding:4px 9px; font-size:11.5px; color:var(--muted); cursor:pointer;
+  }
+  .mini:hover{border-color:var(--muted); color:var(--ink)}
+  .mini[disabled]{opacity:.55; cursor:default}
 
   :focus-visible{outline:2px solid var(--route); outline-offset:2px}
 
@@ -74,85 +99,87 @@
     overflow-y:auto;
   }
   .index h2{
-    font-size:11.5px; font-weight:600; letter-spacing:.07em;
-    color:var(--muted); margin:0 0 10px 8px; text-transform:uppercase;
+    font-size:12px; font-weight:600; color:var(--muted);
+    margin:0 0 8px 10px;
   }
   .trip{
     display:block; width:100%; text-align:left;
     background:transparent; border:0; border-left:2px solid transparent;
-    padding:9px 10px 9px 12px; cursor:pointer; border-radius:0 2px 2px 0;
+    padding:9px 10px 10px 12px; cursor:pointer; border-radius:0 2px 2px 0;
   }
-  .trip:hover{background:#f0f4f2}
-  .trip.is-active{border-left-color:var(--route); background:#eef3f6}
+  .trip:hover{background:var(--wash)}
+  .trip.is-active{border-left-color:var(--route); background:#edf1f5}
   .trip-name{display:block; font-size:13.5px; font-weight:600; line-height:1.35}
-  .trip-meta{display:block; font-size:11.5px; color:var(--muted); margin-top:2px}
-  .empty{font-size:13px; color:var(--muted); margin:0 8px; line-height:1.5}
+  .trip-meta{display:block; font-size:11.5px; color:var(--muted); margin-top:3px}
+  .empty{font-size:13px; color:var(--muted); margin:0 10px; line-height:1.55; max-width:34ch}
 
   /* ---------- sheet ---------- */
-  .sheet{padding:34px 40px 90px; overflow-y:auto}
-  .sheet-inner{max-width:900px; margin:0 auto}
+  .sheet{padding:30px 40px 90px; overflow-y:auto}
+  .sheet-inner{max-width:940px; margin:0 auto}
 
   .trip-head{display:flex; align-items:flex-start; gap:20px}
   .trip-head > div{flex:1; min-width:0}
-  h1{margin:0; font-size:clamp(26px,3.4vw,42px); line-height:1.06; letter-spacing:-.035em; font-weight:700}
-  .trip-head .sub{margin:8px 0 0; font-size:13px; color:var(--muted)}
+  h1{margin:0; font-size:clamp(27px,3.6vw,44px); line-height:1.02; letter-spacing:-.045em; font-weight:700}
+  .trip-head .sub{margin:10px 0 0; font-size:13px; color:var(--muted); max-width:52ch}
+  .trip-head .sub a{color:var(--route)}
 
   /* ---------- ribbon ---------- */
-  .ribbon-scroll{overflow-x:auto; margin:30px 0 6px; padding-bottom:6px}
-  .ribbon{position:relative; height:116px; min-width:560px}
-  .stop.tight .place{margin-top:22px}
+  .ribbon-scroll{overflow-x:auto; margin:26px 0 4px; padding-bottom:6px}
+  .ribbon-scroll::-webkit-scrollbar{height:6px}
+  .ribbon-scroll::-webkit-scrollbar-thumb{background:#b9c6c0; border-radius:3px}
+  .ribbon-scroll{scrollbar-width:thin}
+  .ribbon{position:relative; height:118px; min-width:560px}
   .ribbon-inner{position:absolute; top:0; bottom:0; left:56px; right:56px}
-  .ribbon-track{
-    position:absolute; left:0; right:0; top:41px; height:1px;
-    background:var(--route); opacity:.45;
-  }
+  .ribbon-track{position:absolute; left:0; right:0; top:43px; height:1px; background:var(--route); opacity:.4}
   .stop{
     position:absolute; top:0; transform:translateX(-50%);
-    width:104px; display:grid; grid-template-rows:26px 16px auto; justify-items:center;
+    width:106px; display:grid; grid-template-rows:28px 18px auto; justify-items:center;
     text-align:center;
   }
-  .stop .pct{font-size:15px; font-weight:600; letter-spacing:-.01em; line-height:1.2}
-  .stop.charge .pct{color:var(--charge)}
+  .stop.tight .place{margin-top:23px}
+  .stop .pct{font-size:15.5px; font-weight:600; letter-spacing:-.02em; line-height:1.2}
+  .stop.charge .pct{color:var(--batt)}
   .stop .pct em{font-style:normal; font-weight:500; font-size:12px}
   .stop .dot{
-    width:9px; height:9px; border-radius:50%;
-    background:var(--sheet); border:2px solid var(--route); align-self:center;
+    width:9px; height:9px; border-radius:50%; align-self:center;
+    background:var(--sheet); border:2px solid var(--route);
   }
-  .stop.charge .dot{background:var(--charge); border-color:var(--charge)}
+  .stop.charge .dot{background:var(--batt); border-color:var(--batt)}
   .stop .place{font-size:12px; line-height:1.3; margin-top:6px; padding:0 2px}
   .stop .km{font-size:11px; color:var(--muted); margin-top:1px}
 
-  /* ---------- stats ---------- */
+  /* ---------- readouts ---------- */
   .stats{
     display:grid; grid-template-columns:repeat(4,1fr);
     border-top:1px solid var(--line); border-bottom:1px solid var(--line);
   }
-  .stat{padding:15px 16px 16px; border-left:1px solid var(--line)}
+  .stat{padding:14px 16px 16px; border-left:1px solid var(--line)}
   .stat:first-child{border-left:0; padding-left:0}
-  .stat b{display:block; font-size:26px; font-weight:700; letter-spacing:-.03em; line-height:1.1}
-  .stat b small{font-size:13px; font-weight:500; letter-spacing:0; color:var(--muted); margin-left:2px}
-  .stat span{display:block; font-size:11.5px; color:var(--muted); margin-top:5px}
+  .stat b{display:block; font-size:28px; font-weight:700; letter-spacing:-.045em; line-height:1.05}
+  .stat b small{font-size:12.5px; font-weight:500; letter-spacing:0; color:var(--muted); margin-left:3px}
+  .stat span{display:block; font-size:11.5px; color:var(--muted); margin-top:5px; line-height:1.35}
 
   /* ---------- log ---------- */
-  .section-title{
-    font-size:12px; font-weight:600; letter-spacing:.06em; text-transform:uppercase;
-    color:var(--muted); margin:34px 0 2px;
-  }
+  .section-title{font-size:13px; font-weight:600; letter-spacing:-.01em; margin:34px 0 6px}
+  .section-title span{font-weight:400; color:var(--muted); margin-left:6px; font-size:12px}
   .log{list-style:none; margin:0; padding:0}
   .entry{
-    display:grid; grid-template-columns:74px minmax(0,1fr) 96px 26px;
+    display:grid; grid-template-columns:72px minmax(0,1fr) 92px 24px;
     gap:14px; align-items:start;
     padding:14px 0; border-bottom:1px solid var(--line);
   }
-  .entry .km{font-size:13px; font-weight:600; padding-top:1px}
+  .entry .km{font-size:13px; font-weight:600; padding-top:2px}
   .entry .km span{font-weight:400; font-size:11px; color:var(--muted); margin-left:2px}
-  .entry h3{margin:0; font-size:15px; font-weight:600; letter-spacing:-.01em; line-height:1.3}
+  .entry h3{margin:0; font-size:15px; font-weight:600; letter-spacing:-.015em; line-height:1.3}
   .entry .meta{margin:3px 0 0; font-size:12px; color:var(--muted); line-height:1.45}
-  .entry .note{margin:5px 0 0; font-size:12.5px; line-height:1.5; color:#2a3a35}
-  .entry .pct{text-align:right; font-size:19px; font-weight:600; letter-spacing:-.02em; padding-top:0}
+  .entry .note{margin:5px 0 0; font-size:12.5px; line-height:1.55; color:#283832}
+  .entry .pct{text-align:right; font-size:19px; font-weight:600; letter-spacing:-.03em}
   .entry .pct span{font-size:12px; font-weight:500; color:var(--muted)}
-  .entry .pct em{display:block; font-style:normal; font-size:11.5px; font-weight:600; color:var(--charge); margin-top:2px}
+  .entry .pct em{display:block; font-style:normal; font-size:11.5px; font-weight:600; color:var(--batt); margin-top:2px}
   .entry.is-start .km{color:var(--muted)}
+  .entry .geo{margin:4px 0 0; font-size:12px; color:var(--muted)}
+  .entry .geo a{color:var(--route); text-decoration:none}
+  .entry .geo a:hover{text-decoration:underline}
   .del{
     background:transparent; border:0; color:var(--muted); cursor:pointer;
     font-size:16px; line-height:1; padding:2px 0 6px; border-radius:2px;
@@ -163,13 +190,13 @@
   /* ---------- add form ---------- */
   .add{
     display:grid; grid-template-columns:1.6fr .6fr .6fr .7fr 1.25fr auto;
-    gap:10px; align-items:end;
-    margin-top:20px; padding:16px;
+    gap:12px; align-items:end;
+    margin-top:22px; padding:16px;
     background:var(--sheet); border:1px solid var(--line); border-radius:3px;
   }
-  .add label{display:block; font-size:11px; color:var(--muted); letter-spacing:.02em}
+  .add label{display:block; font-size:11.5px; color:var(--muted)}
   .add input{
-    width:100%; margin-top:5px; padding:7px 2px;
+    width:100%; margin-top:4px; padding:6px 2px;
     border:0; border-bottom:1px solid var(--line); background:transparent;
     font:inherit; font-size:13.5px; color:var(--ink); border-radius:0;
   }
@@ -181,85 +208,105 @@
   .geo-note{grid-column:1/-1; font-size:11.5px; color:var(--muted); margin:4px 0 0; line-height:1.45}
   .geo-note a{color:var(--route)}
   .geo-note .live{color:var(--ok); font-weight:600}
-  .entry .geo{margin:4px 0 0; font-size:12px; color:var(--muted)}
-  .entry .geo a{color:var(--route); text-decoration:none}
-  .entry .geo a:hover{text-decoration:underline}
-  .hint{font-size:11.5px; color:var(--muted); margin:14px 0 0}
+  .hint{font-size:12px; color:var(--muted); margin:14px 0 0; line-height:1.5; max-width:70ch}
 
-  /* ---------- media ---------- */
-  .media{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px}
-  .tile{
-    position:relative; width:98px; height:68px; padding:0; overflow:hidden;
-    border:1px solid var(--line); border-radius:2px; background:#dfe6e3; cursor:pointer;
+  /* ---------- capture (fitur terpisah) ---------- */
+  .capture{
+    margin-top:24px; padding:16px;
+    background:var(--sheet); border:1px solid var(--line); border-radius:3px;
   }
-  .tile:focus-visible{outline:2px solid var(--route); outline-offset:2px}
-  .tile img{width:100%; height:100%; object-fit:cover; display:block}
-  .tile .ph{display:grid; place-items:center; height:100%; font-size:11px; color:var(--muted)}
-  .tile .kind, .doc .kind{
-    position:absolute; bottom:4px; left:5px; font-size:10px; letter-spacing:.03em;
-    background:rgba(19,32,28,.78); color:#fff; padding:1px 5px; border-radius:2px;
+  .capture .fields{display:grid; grid-template-columns:1.1fr 1.4fr; gap:16px}
+  .capture label{display:block; font-size:11.5px; color:var(--muted)}
+  .capture input{
+    width:100%; margin-top:4px; padding:6px 2px;
+    border:0; border-bottom:1px solid var(--line); background:transparent;
+    font:inherit; font-size:13.5px; color:var(--ink); border-radius:0;
   }
-  .tile .rm, .doc .rm{
-    position:absolute; top:0; right:0; width:20px; height:20px; border:0; padding:0;
-    background:rgba(19,32,28,.72); color:#fff; font-size:12px; line-height:20px;
-    cursor:pointer; border-radius:0 0 0 2px;
+  .capture input:focus{outline:0; border-bottom-color:var(--route)}
+  .capture input::placeholder{color:#9aa8a3}
+  .rail{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:16px}
+  .rail button{
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px;
+    min-height:78px; padding:10px 8px;
+    border:1px solid var(--ink); border-radius:3px;
+    background:var(--ink); color:#fff; cursor:pointer;
+    font-size:12.5px; font-weight:600;
   }
-  .media-actions{display:flex; flex-wrap:wrap; gap:6px; margin-top:9px}
-  .mini{
-    background:transparent; border:1px solid var(--line); border-radius:2px;
-    padding:4px 9px; font-size:11.5px; color:var(--muted); cursor:pointer;
+  .rail button:hover{background:#22322b}
+  .rail button.alt{background:transparent; color:var(--ink); border-color:var(--line)}
+  .rail button.alt:hover{background:#fff; border-color:var(--muted)}
+  .rail svg{width:21px; height:21px; stroke:currentColor; fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round}
+  .chip{
+    flex:1 1 280px; font-size:11.5px; color:var(--muted); margin:0; line-height:1.45;
   }
-  .mini:hover{border-color:var(--muted); color:var(--ink)}
+  .capture-geo{
+    grid-column:1/-1; display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:2px;
+  }
+  .chip a{color:var(--route)}
+  .chip .live{color:var(--ok); font-weight:600}
 
-  /* ---------- dokumentasi per trip ---------- */
-  .doc-head{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:10px 0 14px}
-  .doc-head .count{font-size:12.5px; color:var(--muted)}
-  .doc-head .grow{flex:1}
-  .gallery{display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:12px}
+  /* ---------- album ---------- */
+  .gallery{display:grid; grid-template-columns:repeat(auto-fill, minmax(158px, 1fr)); gap:14px; margin-top:4px}
   .doc{
-    position:relative; padding:0; overflow:hidden; text-align:left; cursor:pointer;
-    border:1px solid var(--line); border-radius:3px; background:var(--sheet);
+    position:relative; display:block; width:100%; padding:0; overflow:hidden; text-align:left;
+    border:1px solid var(--line); border-radius:3px; background:var(--sheet); cursor:pointer;
   }
+  .doc:hover{border-color:var(--muted)}
   .doc:focus-visible{outline:2px solid var(--route); outline-offset:2px}
   .doc .thumb{display:block; aspect-ratio:4/3; background:#dfe6e3}
   .doc .thumb img{width:100%; height:100%; object-fit:cover; display:block}
-  .doc .ph{display:grid; place-items:center; height:100%; font-size:11px; color:var(--muted)}
+  .doc .ph{display:grid; place-items:center; height:100%; font-size:11.5px; color:var(--muted)}
   .doc .doc-meta{display:block; padding:8px 9px 10px}
-  .doc .doc-title{display:block; font-size:12px; font-weight:600; line-height:1.3}
+  .doc .doc-title{display:block; font-size:12.5px; font-weight:600; line-height:1.3}
   .doc .doc-sub{
-    display:block; font-size:11px; color:var(--muted); margin-top:2px; line-height:1.35;
+    display:block; font-size:11.5px; color:var(--muted); margin-top:2px; line-height:1.35;
     overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
   }
-  .empty-doc{font-size:12.5px; color:var(--muted); margin:0; line-height:1.55}
+  .doc .doc-when{display:block; font-size:11px; color:var(--muted); margin-top:5px}
+  .doc .kind{
+    position:absolute; bottom:auto; left:6px; top:6px;
+    font-size:10px; background:rgba(15,26,22,.78); color:#fff; padding:1px 5px; border-radius:2px;
+  }
+  .doc .rm{
+    position:absolute; top:0; right:0; width:24px; height:24px; border:0; padding:0;
+    background:rgba(15,26,22,.72); color:#fff; font-size:13px; line-height:24px;
+    cursor:pointer; border-radius:0 0 0 2px;
+  }
+  .doc .rm:hover{background:#a33a1c}
+  .empty-doc{font-size:12.5px; color:var(--muted); margin:0; line-height:1.6; max-width:58ch}
 
+  /* ---------- viewer ---------- */
   .viewer{
     position:fixed; inset:0; z-index:60; display:none;
     align-items:center; justify-content:center; padding:26px;
-    background:rgba(10,18,16,.93);
+    background:rgba(8,15,13,.94);
   }
   .viewer.open{display:flex}
-  .viewer .holder{max-width:100%; max-height:100%; display:flex; padding-bottom:58px}
-  .viewer-bar{position:absolute; left:0; right:0; bottom:14px; display:flex; gap:8px; justify-content:center; padding:0 18px}
-  .viewer-bar input{
-    flex:1; max-width:360px; padding:8px 10px; border-radius:2px; border:1px solid #46554f;
-    background:rgba(255,255,255,.94); color:var(--ink); font:inherit; font-size:13px;
+  .viewer .holder{max-width:100%; max-height:100%; display:flex; padding-bottom:96px}
+  .viewer img,.viewer video{max-width:100%; max-height:80vh; border-radius:2px}
+  .viewer-bar{
+    position:absolute; left:0; right:0; bottom:14px;
+    display:flex; gap:10px; align-items:center; justify-content:center;
+    padding:0 20px; flex-wrap:wrap;
   }
-  .viewer img,.viewer video{max-width:100%; max-height:85vh; border-radius:2px}
+  .viewer-fields{display:flex; gap:8px; flex:1 1 420px; max-width:620px}
+  .viewer-fields input{
+    flex:1; min-width:0; padding:8px 10px; border-radius:2px; border:1px solid #46554f;
+    background:rgba(255,255,255,.95); color:var(--ink); font:inherit; font-size:13px;
+  }
+  .viewer-actions{display:flex; gap:8px}
+  .viewer .btn{background:#fff; color:var(--ink); border-color:#fff}
+  .viewer .btn:hover{background:#e7ebe6; border-color:#e7ebe6}
+  .viewer .btn.ghost{background:transparent; color:#fff; border-color:#5d6b64}
+  .viewer .btn.ghost:hover{background:rgba(255,255,255,.1); border-color:#8b9a93}
   .viewer .close{
     position:absolute; top:12px; right:16px; background:transparent; border:0;
     color:#fff; font-size:28px; line-height:1; cursor:pointer;
   }
 
-
-  /* ---------- capture cepat (shortcut home screen) ---------- */
-  .capture-actions{display:grid; gap:8px; margin:4px 0 2px}
-  .capture-actions .btn{width:100%; padding:12px 16px; font-size:14px}
-  select{
-    width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:2px;
-    background:#fff; font:inherit; font-size:14px; color:var(--ink);
-  }
+  /* ---------- toast ---------- */
   .toast{
-    position:fixed; left:50%; bottom:22px; transform:translate(-50%, 14px);
+    position:fixed; left:50%; bottom:20px; transform:translate(-50%, 14px);
     background:var(--ink); color:#fff; font-size:13px; line-height:1.4;
     padding:10px 16px; border-radius:3px; max-width:min(90vw, 420px);
     opacity:0; pointer-events:none; transition:opacity .18s ease, transform .18s ease; z-index:70;
@@ -267,9 +314,9 @@
   .toast.show{opacity:1; transform:translate(-50%, 0)}
 
   /* ---------- blank state ---------- */
-  .blank{max-width:560px; margin:8vh auto 0}
-  .blank h1{font-size:clamp(30px,4.2vw,46px); line-height:1.05; letter-spacing:-.04em}
-  .blank p{font-size:14.5px; line-height:1.65; color:#31423c; margin:16px 0 0; max-width:46ch}
+  .blank{max-width:600px; margin:7vh auto 0}
+  .blank h1{font-size:clamp(30px,4.4vw,48px); line-height:1.02; letter-spacing:-.05em}
+  .blank p{font-size:14.5px; line-height:1.65; color:#2d3d36; margin:16px 0 0; max-width:48ch}
   .blank-actions{display:flex; gap:10px; margin-top:26px; flex-wrap:wrap}
 
   /* ---------- dialog ---------- */
@@ -277,10 +324,10 @@
     border:1px solid var(--line); border-radius:3px; padding:0;
     background:var(--sheet); color:var(--ink); width:min(440px,92vw);
   }
-  dialog::backdrop{background:rgba(19,32,28,.42)}
+  dialog::backdrop{background:rgba(15,26,22,.42)}
   dialog form{padding:22px 24px 20px}
-  dialog h2{margin:0 0 4px; font-size:19px; letter-spacing:-.02em}
-  dialog p.lead{margin:0 0 18px; font-size:12.5px; color:var(--muted)}
+  dialog h2{margin:0 0 4px; font-size:19px; letter-spacing:-.03em}
+  dialog p.lead{margin:0 0 18px; font-size:12.5px; color:var(--muted); line-height:1.55}
   .field{margin-bottom:14px}
   .field label{display:block; font-size:11.5px; color:var(--muted); margin-bottom:5px}
   .field input{
@@ -292,23 +339,29 @@
   .update-note{margin:0; font-size:12.5px; color:var(--muted); line-height:1.55}
   dialog .actions{display:flex; justify-content:flex-end; gap:8px; margin-top:8px}
 
-  @media (max-width:820px){
+  @media (max-width:860px){
     .app{grid-template-columns:1fr; grid-template-rows:auto auto 1fr}
-    .index{border-right:0; border-bottom:1px solid var(--line); padding:12px; overflow:visible}
-    .index h2{margin-bottom:8px}
+    .top{flex-wrap:wrap; gap:10px; padding:10px 16px}
+    .top .tagline{display:none}
+    .index{border-right:0; border-bottom:1px solid var(--line); padding:12px 14px 10px; overflow:visible}
+    .index h2{margin-left:2px; margin-bottom:6px}
     #tripList{display:flex; gap:6px; overflow-x:auto; padding-bottom:4px}
-    .trip{width:auto; white-space:nowrap; border:1px solid var(--line); border-radius:2px; padding:8px 12px}
+    .trip{width:auto; white-space:nowrap; border:1px solid var(--line); border-radius:2px; padding:7px 11px}
     .trip.is-active{border-color:var(--route); border-left-width:1px}
     .trip-meta{display:none}
-    .sheet{padding:24px 18px 80px}
-    .stats{grid-template-columns:1fr 1fr; row-gap:0}
+    .sheet{padding:22px 16px 80px}
+    .stats{grid-template-columns:1fr 1fr}
     .stat:nth-child(3){border-left:0; padding-left:0}
     .stat:nth-child(n+3){border-top:1px solid var(--line)}
+    .stat b{font-size:24px}
     .add{grid-template-columns:1fr 1fr}
-    .add label:nth-child(4){grid-column:1}
     .add button{grid-column:2; justify-self:end}
-    .entry{grid-template-columns:60px minmax(0,1fr) 76px 22px; gap:10px}
-    .trip-head{flex-direction:column; gap:12px}
+    .entry{grid-template-columns:56px minmax(0,1fr) 74px 22px; gap:10px}
+    .trip-head{flex-direction:column; gap:14px}
+    .capture .fields{grid-template-columns:1fr}
+    .rail button{min-height:72px; font-size:12px}
+    .viewer-fields{flex:1 1 100%; max-width:100%}
+    .viewer-actions{width:100%; justify-content:flex-end}
   }
   @media (prefers-reduced-motion:reduce){
     *{animation:none !important; transition:none !important}
@@ -318,15 +371,19 @@
 <body>
 <div class="app">
   <header class="top">
-    <span class="brand">Omo<i>Track</i></span>
-    <p>Catat baterai setiap kali berhenti</p>
+    <span class="brand">Omo<b>Track</b></span>
+    <div class="viewswitch" role="tablist" aria-label="Bagian aplikasi">
+      <button role="tab" id="tabTrip" aria-selected="true" aria-controls="sheet" data-view="trip">Trip</button>
+      <button role="tab" id="tabMedia" aria-selected="false" aria-controls="sheet" data-view="media">Foto &amp; video</button>
+    </div>
     <span class="spacer"></span>
+    <span class="tagline">Catat baterai setiap kali berhenti</span>
     <button class="btn ghost small" id="updateBtn" hidden>Update</button>
-    <button class="btn ghost small" id="newTripBtn">Trip baru</button>
+    <button class="btn small" id="newTripBtn">Trip baru</button>
   </header>
 
   <aside class="index">
-    <h2>Daftar trip</h2>
+    <h2>Perjalanan</h2>
     <div id="tripList"></div>
   </aside>
 
@@ -335,33 +392,20 @@
   </main>
 </div>
 
-<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Lihat media">
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Lihat dokumentasi">
   <button class="close" id="viewerClose" aria-label="Tutup">×</button>
   <div class="holder"></div>
   <div class="viewer-bar">
-    <input id="viewerCaption" type="text" maxlength="90" placeholder="Keterangan foto/video" aria-label="Keterangan media">
-    <button class="btn small" id="viewerSave">Simpan keterangan</button>
+    <div class="viewer-fields">
+      <input id="viewerPlace" type="text" maxlength="40" placeholder="Tempat" aria-label="Tempat pengambilan">
+      <input id="viewerNote" type="text" maxlength="90" placeholder="Catatan" aria-label="Catatan dokumentasi">
+    </div>
+    <div class="viewer-actions">
+      <button class="btn ghost small" id="viewerDelete">Hapus</button>
+      <button class="btn small" id="viewerSave">Simpan</button>
+    </div>
   </div>
 </div>
-
-<dialog id="captureDialog">
-  <form id="captureForm" method="dialog">
-    <h2>Ambil bukti</h2>
-    <p class="lead">Foto atau video langsung masuk ke catatan pemberhentian yang kamu pilih.</p>
-    <div class="field">
-      <label for="cap-target">Lampirkan ke</label>
-      <select id="cap-target" name="target"></select>
-    </div>
-    <div class="capture-actions">
-      <button type="button" class="btn" data-cap="photo">Kamera foto</button>
-      <button type="button" class="btn ghost" data-cap="video">Rekam video</button>
-    </div>
-    <div class="actions">
-      <button type="button" class="btn ghost" data-cap="gallery">Pilih dari galeri</button>
-      <button type="button" class="btn ghost" id="capCancel">Tutup</button>
-    </div>
-  </form>
-</dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -430,15 +474,60 @@
     if (isNaN(d)) return '';
     return d.toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'});
   }
+  function fmtWhen(iso){
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d)) return '';
+    return d.toLocaleString('id-ID', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
+  }
+  function clampPct(v){
+    var n = Number(v);
+    if (!isFinite(n)) return 0;
+    return Math.max(0, Math.min(100, n));
+  }
+  function toast(msg){
+    var el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ el.classList.remove('show'); }, 2800);
+  }
 
   /* ---------- data ---------- */
   function loadDb(){
     try{
       var raw = JSON.parse(localStorage.getItem(KEY));
-      if (raw && Array.isArray(raw.trips)) return {trips: raw.trips, activeId: raw.activeId || null};
+      if (raw && Array.isArray(raw.trips)){
+        return {trips: raw.trips.map(migrateTrip), activeId: raw.activeId || null};
+      }
     }catch(e){}
     return {trips: [], activeId: null};
   }
+
+  /* Versi lama menempelkan media ke catatan pemberhentian.
+     Sekarang dokumentasi berdiri sendiri per trip: pindahkan supaya tidak hilang. */
+  function migrateTrip(t){
+    if (!t || typeof t !== 'object') return t;
+    t.checkpoints = Array.isArray(t.checkpoints) ? t.checkpoints : [];
+    t.docs = Array.isArray(t.docs) ? t.docs : [];
+    t.checkpoints.forEach(function(c){
+      var list = Array.isArray(c.media) ? c.media : [];
+      list.forEach(function(m){
+        t.docs.push({
+          id: m.id, kind: m.kind || 'photo', name: m.name || '',
+          size: m.size || 0, thumb: m.thumb || '', at: m.at || new Date().toISOString(),
+          place: c.place || '', note: m.caption || '',
+          lat: c.lat == null ? null : Number(c.lat),
+          lng: c.lng == null ? null : Number(c.lng),
+          acc: c.acc == null ? null : Number(c.acc)
+        });
+      });
+      delete c.media;
+    });
+    return t;
+  }
+
   var db = loadDb();
   function save(){
     try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){}
@@ -459,7 +548,7 @@
       pts.push({
         id: c.id, place: c.place || 'Tanpa nama', km: Number(c.km) || 0,
         pct: clampPct(c.pct), chargeTo: c.chargeTo == null ? null : clampPct(c.chargeTo),
-        note: c.note || '', media: c.media || [],
+        note: c.note || '',
         lat: c.lat == null ? null : Number(c.lat),
         lng: c.lng == null ? null : Number(c.lng),
         acc: c.acc == null ? null : Number(c.acc)
@@ -467,11 +556,6 @@
     });
     pts.sort(function(a, b){ return a.km - b.km; });
     return pts;
-  }
-  function clampPct(v){
-    var n = Number(v);
-    if (!isFinite(n)) return 0;
-    return Math.max(0, Math.min(100, n));
   }
 
   /* Segmen antar titik: berapa km, berapa persen turun. */
@@ -508,12 +592,12 @@
     };
   }
 
-  /* ---------- media (foto/video per pemberhentian) ---------- */
+  /* ---------- penyimpanan media ---------- */
   var MEDIA_DB = 'omotrack_media';
 
   function openMediaDb(){
     return new Promise(function(resolve, reject){
-      if (!window.indexedDB){ reject(new Error('Browser ini tidak mendukung penyimpanan media')); return; }
+      if (!window.indexedDB){ reject(new Error('Perangkat ini tidak mendukung penyimpanan media')); return; }
       var req = indexedDB.open(MEDIA_DB, 1);
       req.onupgradeneeded = function(){ req.result.createObjectStore('blobs'); };
       req.onsuccess = function(){ resolve(req.result); };
@@ -521,29 +605,29 @@
     });
   }
   function mediaPut(id, blob){
-    return openMediaDb().then(function(db){
+    return openMediaDb().then(function(dbase){
       return new Promise(function(resolve, reject){
-        var tx = db.transaction('blobs', 'readwrite');
+        var tx = dbase.transaction('blobs', 'readwrite');
         tx.objectStore('blobs').put(blob, id);
         tx.oncomplete = function(){ resolve(true); };
         tx.onerror = function(){ reject(tx.error || new Error('Gagal menyimpan media')); };
-        tx.onabort = function(){ reject(tx.error || new Error('Penyimpanan browser penuh')); };
+        tx.onabort = function(){ reject(tx.error || new Error('Penyimpanan penuh')); };
       });
     });
   }
   function mediaGet(id){
-    return openMediaDb().then(function(db){
+    return openMediaDb().then(function(dbase){
       return new Promise(function(resolve, reject){
-        var req = db.transaction('blobs', 'readonly').objectStore('blobs').get(id);
+        var req = dbase.transaction('blobs', 'readonly').objectStore('blobs').get(id);
         req.onsuccess = function(){ resolve(req.result || null); };
         req.onerror = function(){ reject(req.error); };
       });
     });
   }
   function mediaDelete(id){
-    return openMediaDb().then(function(db){
+    return openMediaDb().then(function(dbase){
       return new Promise(function(resolve){
-        var tx = db.transaction('blobs', 'readwrite');
+        var tx = dbase.transaction('blobs', 'readwrite');
         tx.objectStore('blobs').delete(id);
         tx.oncomplete = function(){ resolve(true); };
         tx.onerror = function(){ resolve(false); };
@@ -551,7 +635,7 @@
     });
   }
 
-  /* Thumbnail kecil supaya daftar tetap ringan: foto diskalakan, video diambil 1 frame. */
+  /* Thumbnail ringan: foto diskalakan, video diambil satu frame. */
   function makeThumb(file, kind){
     return new Promise(function(resolve){
       var url = URL.createObjectURL(file);
@@ -600,8 +684,16 @@
     });
   }
 
-  /* Buka kamera bawaan HP (capture) atau pemilih galeri. */
-  function pickMedia(cpId, kind, fromCamera){
+  /* ---------- dokumentasi (fitur sendiri, per trip) ---------- */
+  var draft = {place: '', note: '', lat: null, lng: null, acc: null};
+
+  function docsOf(trip){
+    return (trip.docs || []).slice().sort(function(a, b){
+      return String(b.at || '').localeCompare(String(a.at || ''));
+    });
+  }
+
+  function pickMedia(kind, fromCamera){
     var input = document.createElement('input');
     input.type = 'file';
     input.accept = kind === 'photo' ? 'image/*' : 'video/*';
@@ -613,53 +705,72 @@
       var file = input.files && input.files[0];
       if (input.parentNode) input.parentNode.removeChild(input);
       if (!file) return;
-      if (file.size > 40 * 1024 * 1024){
-        alert('File lebih dari 40 MB. Pilih file yang lebih kecil.');
+      if (file.size > 60 * 1024 * 1024){
+        alert('File lebih dari 60 MB. Pilih file yang lebih kecil.');
         return;
       }
-      addMedia(cpId, kind, file);
+      addDoc(kind, file);
     };
     input.click();
   }
 
-  function addMedia(cpId, kind, file){
+  function addDoc(kind, file){
     var trip = activeTrip();
     if (!trip) return;
     var id = uid() + uid();
     var name = file.name || (kind === 'photo' ? 'foto' : 'video');
+    var meta = {
+      id: id, kind: kind, name: name, size: file.size,
+      at: new Date().toISOString(),
+      place: String(draft.place || '').trim(),
+      note: String(draft.note || '').trim(),
+      lat: draft.lat, lng: draft.lng, acc: draft.acc
+    };
+    toast('Menyimpan ' + (kind === 'photo' ? 'foto' : 'video') + '…');
     makeThumb(file, kind)
-      .then(function(thumb){ return mediaPut(id, file).then(function(){ return thumb; }); })
       .then(function(thumb){
-        var cp = (trip.checkpoints || []).filter(function(c){ return c.id === cpId; })[0];
-        if (!cp) return;
-        cp.media = cp.media || [];
-        cp.media.push({ id: id, kind: kind, name: name, size: file.size, thumb: thumb, at: new Date().toISOString() });
+        meta.thumb = thumb || '';
+        return mediaPut(id, file).then(function(){ return thumb; });
+      })
+      .then(function(){
+        trip.docs = trip.docs || [];
+        trip.docs.push(meta);
+        draft.note = '';
         save();
         render();
-        toast('Media tersimpan di ' + cp.place + '.');
+        toast((kind === 'photo' ? 'Foto' : 'Video') + ' masuk ke album trip ini.');
       })
       .catch(function(err){
-        alert('Media gagal disimpan: ' + (err && err.message ? err.message : 'penyimpanan browser penuh') + '.');
+        alert('Media gagal disimpan: ' + (err && err.message ? err.message : 'penyimpanan penuh') + '.');
       });
   }
 
-  function removeMedia(cpId, mediaId){
+  function removeDoc(id){
     var trip = activeTrip();
     if (!trip) return;
-    if (!confirm('Hapus foto/video ini dari catatan?')) return;
-    var cp = (trip.checkpoints || []).filter(function(c){ return c.id === cpId; })[0];
-    if (!cp) return;
-    cp.media = (cp.media || []).filter(function(m){ return m.id !== mediaId; });
-    mediaDelete(mediaId);
+    if (!confirm('Hapus dokumentasi ini dari album trip?')) return;
+    trip.docs = (trip.docs || []).filter(function(d){ return d.id !== id; });
+    mediaDelete(id);
     save();
+    closeViewer();
     render();
+    toast('Dokumentasi dihapus.');
+  }
+
+  function findDoc(id){
+    var trip = activeTrip();
+    if (!trip) return null;
+    return (trip.docs || []).filter(function(d){ return d.id === id; })[0] || null;
   }
 
   /* ---------- penampil media ---------- */
   var viewer = document.getElementById('viewer');
+  var viewerPlace = document.getElementById('viewerPlace');
+  var viewerNote = document.getElementById('viewerNote');
 
   function openViewer(id){
-    var info = findMedia(id);
+    var doc = findDoc(id);
+    if (!doc) return;
     var holder = viewer.querySelector('.holder');
 
     function show(src, isVideo){
@@ -670,24 +781,24 @@
         el.controls = true; el.autoplay = true; el.playsInline = true; el.src = src;
       } else {
         el = document.createElement('img');
-        el.alt = (info && (info.media.caption || info.media.name)) || 'Dokumentasi perjalanan';
+        el.alt = doc.note || doc.place || 'Dokumentasi perjalanan';
         el.src = src;
       }
       holder.appendChild(el);
-      viewer._target = info ? { cpId: info.cp.id, mediaId: id } : null;
-      document.getElementById('viewerCaption').value =
-        info && info.media.caption ? info.media.caption : '';
+      viewer._id = id;
+      viewerPlace.value = doc.place || '';
+      viewerNote.value = doc.note || '';
       viewer.classList.add('open');
+      viewerPlace.focus();
     }
 
     mediaGet(id).then(function(blob){
       if (!blob){
-        /* Blob bisa hilang kalau penyimpanan browser dibersihkan; thumbnail tetap bisa ditampilkan. */
-        if (info && info.media.thumb){
-          show(info.media.thumb, false);
+        if (doc.thumb){
+          show(doc.thumb, false);
           toast('File asli tidak ada di penyimpanan, menampilkan pratinjau.');
         } else {
-          alert('File media tidak ada di penyimpanan browser ini.');
+          alert('File media tidak ada di penyimpanan perangkat ini.');
         }
         return;
       }
@@ -695,47 +806,15 @@
       viewer._url = url;
       show(url, (blob.type || '').indexOf('video') === 0);
     }).catch(function(){
-      alert('Gagal membuka media dari penyimpanan browser.');
+      alert('Gagal membuka media dari penyimpanan perangkat.');
     });
   }
-
-  /* Cari catatan pemberhentian yang memiliki sebuah media. */
-  function findMedia(mediaId){
-    var trip = activeTrip();
-    if (!trip) return null;
-    var cps = trip.checkpoints || [];
-    for (var i = 0; i < cps.length; i++){
-      var found = (cps[i].media || []).filter(function(m){ return m.id === mediaId; })[0];
-      if (found) return { cp: cps[i], media: found };
-    }
-    return null;
-  }
-
-  document.getElementById('viewerSave').onclick = function(){
-    var trip = activeTrip();
-    var target = viewer._target;
-    if (!trip || !target) return;
-    var cp = (trip.checkpoints || []).filter(function(c){ return c.id === target.cpId; })[0];
-    var media = cp && (cp.media || []).filter(function(m){ return m.id === target.mediaId; })[0];
-    if (!media) return;
-    media.caption = document.getElementById('viewerCaption').value.trim().slice(0, 90);
-    save();
-    render();
-    closeViewer();
-    toast('Keterangan disimpan.');
-  };
-
-  document.getElementById('viewerCaption').addEventListener('keydown', function(ev){
-    if (ev.key === 'Enter'){
-      ev.preventDefault();
-      document.getElementById('viewerSave').click();
-    }
-  });
 
   function closeViewer(){
     viewer.classList.remove('open');
     viewer.querySelector('.holder').innerHTML = '';
     if (viewer._url){ URL.revokeObjectURL(viewer._url); viewer._url = null; }
+    viewer._id = null;
   }
 
   document.getElementById('viewerClose').onclick = closeViewer;
@@ -744,60 +823,41 @@
     if (ev.key === 'Escape' && viewer.classList.contains('open')) closeViewer();
   });
 
-  /* ---------- capture cepat (shortcut home screen) ---------- */
-  function toast(msg){
-    var el = document.getElementById('toast');
-    if (!el) return;
-    el.textContent = msg;
-    el.classList.add('show');
-    clearTimeout(toast._t);
-    toast._t = setTimeout(function(){ el.classList.remove('show'); }, 2800);
-  }
+  document.getElementById('viewerSave').onclick = function(){
+    var doc = viewer._id ? findDoc(viewer._id) : null;
+    if (!doc) return;
+    doc.place = viewerPlace.value.trim().slice(0, 40);
+    doc.note = viewerNote.value.trim().slice(0, 90);
+    save();
+    closeViewer();
+    render();
+    toast('Keterangan dokumentasi disimpan.');
+  };
 
-  function openDialog(d){ if (d) d.showModal(); }
+  document.getElementById('viewerDelete').onclick = function(){
+    if (!viewer._id) return;
+    removeDoc(viewer._id);
+  };
 
-  var captureDialog = document.getElementById('captureDialog');
-  var captureTarget = document.getElementById('cap-target');
-
-  function openCapture(){
-    var trip = activeTrip();
-    if (!trip){
-      toast('Buat trip dulu, lalu lampirkan foto atau video.');
-      openTripDialog();
-      return;
-    }
-    var cps = (trip.checkpoints || []).slice().sort(function(a, b){ return Number(a.km) - Number(b.km); });
-    if (!cps.length){
-      toast('Tambahkan satu pemberhentian dulu.');
-      var form = document.getElementById('addForm');
-      if (form){
-        form.scrollIntoView({ block: 'center' });
-        var first = form.querySelector('input[name="place"]');
-        if (first) first.focus();
+  [viewerPlace, viewerNote].forEach(function(el){
+    el.addEventListener('keydown', function(ev){
+      if (ev.key === 'Enter'){
+        ev.preventDefault();
+        document.getElementById('viewerSave').click();
       }
-      return;
-    }
-    captureTarget.innerHTML = cps.map(function(c){
-      return '<option value="' + c.id + '">' + esc(c.place) + ' · ' +
-        fmt(Number(c.km), 0) + ' km · ' + fmt(clampPct(c.pct), 0) + '%</option>';
-    }).join('');
-    captureTarget.value = cps[cps.length - 1].id;
-    openDialog(captureDialog);
-  }
-
-  document.getElementById('capCancel').onclick = function(){ captureDialog.close(); };
-
-  captureDialog.querySelectorAll('[data-cap]').forEach(function(btn){
-    btn.onclick = function(){
-      var mode = btn.dataset.cap;
-      var target = captureTarget.value;
-      captureDialog.close();
-      if (mode === 'gallery') pickMedia(target, 'photo', false);
-      else pickMedia(target, mode === 'video' ? 'video' : 'photo', true);
-    };
+    });
   });
 
-  /* ---------- render: index ---------- */
+  /* ---------- tampilan ---------- */
+  var view = 'trip';
+
+  function setView(next){
+    view = next === 'media' ? 'media' : 'trip';
+    document.getElementById('tabTrip').setAttribute('aria-selected', String(view === 'trip'));
+    document.getElementById('tabMedia').setAttribute('aria-selected', String(view === 'media'));
+    render();
+  }
+
   function renderIndex(){
     var host = document.getElementById('tripList');
     if (!db.trips.length){
@@ -809,12 +869,12 @@
       var st = statsOf(t);
       return '<button class="trip' + (cur && t.id === cur.id ? ' is-active' : '') + '" data-trip="' + t.id + '">' +
         '<span class="trip-name">' + esc(t.from) + ' → ' + esc(t.to) + '</span>' +
-        '<span class="trip-meta">' + (st.totalKm ? fmt(st.totalKm, 0) + ' km · ' : '') + fmt(st.nowPct, 0) + '%</span>' +
+        '<span class="trip-meta">' + (st.totalKm ? fmt(st.totalKm, 0) + ' km, ' : '') +
+          'sisa ' + fmt(st.nowPct, 0) + '%</span>' +
       '</button>';
     }).join('');
   }
 
-  /* ---------- render: sheet ---------- */
   function renderSheet(){
     var host = document.getElementById('sheet');
     var t = activeTrip();
@@ -823,7 +883,7 @@
       host.innerHTML =
         '<div class="blank">' +
           '<h1>Catat baterai di tiap pemberhentian.</h1>' +
-          '<p>Bukan pelacakan GPS berjalan. Kamu berhenti, lihat sisa baterai, masukkan angkanya. OmoTrack lalu menghitung pemakaian per kilometer dan sisa jangkauan untuk perjalananmu.</p>' +
+          '<p>Bukan pelacakan GPS berjalan. Kamu berhenti, lihat sisa baterai, masukkan angkanya. OmoTrack menghitung pemakaian per kilometer dan sisa jangkauan. Foto dan video punya albumnya sendiri di tiap trip.</p>' +
           '<div class="blank-actions">' +
             '<button class="btn" data-new>Trip baru</button>' +
             '<button class="btn ghost" data-sample>Isi contoh Jogja–Bandung</button>' +
@@ -833,8 +893,16 @@
       return;
     }
 
+    if (view === 'media') renderMedia(host, t);
+    else renderTrip(host, t);
+    bindSheet();
+  }
+
+  /* ---------- tampilan catatan trip ---------- */
+  function renderTrip(host, t){
     var st = statsOf(t);
     var stops = st.points;
+    var docCount = (t.docs || []).length;
 
     var prevLeft = -100;
     var ribbon = stops.map(function(p){
@@ -854,40 +922,22 @@
     var rows = stops.map(function(p, i){
       var leg = i > 0 ? st.legs[i-1] : null;
       var charged = p.chargeTo != null;
-      var meta = '';
+      var meta;
       if (leg){
-        var bits = [];
         if (leg.km > 0){
-          bits.push('turun ' + fmt(Math.max(leg.drop, 0), 0) + '% dalam ' + fmt(leg.km, 0) + ' km');
-          if (leg.perKm != null && leg.perKm > 0) bits.push(fmt(leg.perKm, 2) + '% per km');
+          meta = 'turun ' + fmt(Math.max(leg.drop, 0), 0) + '% dalam ' + fmt(leg.km, 0) + ' km' +
+            (leg.perKm != null && leg.perKm > 0 ? ', ' + fmt(leg.perKm, 2) + '% per km' : '');
         } else {
-          bits.push('tidak ada jarak tercatat');
+          meta = 'tidak ada jarak tercatat';
         }
-        meta = bits.join(' · ');
       } else {
-        meta = 'Baterai saat mulai perjalanan';
+        meta = 'baterai saat mulai perjalanan';
       }
       var geoHtml = (p.lat != null && p.lng != null && isFinite(p.lat) && isFinite(p.lng))
         ? '<p class="geo"><a href="https://www.google.com/maps?q=' + p.lat + ',' + p.lng +
           '" target="_blank" rel="noopener">' + p.lat.toFixed(5) + ', ' + p.lng.toFixed(5) + '</a>' +
-          (p.acc ? ' · ±' + Math.round(p.acc) + ' m' : '') + '</p>'
+          (p.acc ? ', akurasi ±' + Math.round(p.acc) + ' m' : '') + '</p>'
         : '';
-      var mediaHtml = '';
-      if (p.media && p.media.length){
-        mediaHtml = '<div class="media">' + p.media.map(function(m){
-          return '<div class="tile" role="button" tabindex="0" data-media="' + m.id + '" data-name="' + esc(m.name || '') + '" aria-label="Buka ' + esc(m.name || 'media') + '">' +
-            (m.thumb ? '<img src="' + m.thumb + '" alt="">' : '<div class="ph">' + (m.kind === 'video' ? 'Video' : 'Foto') + '</div>') +
-            (m.kind === 'video' ? '<span class="kind">video</span>' : '') +
-            '<button class="rm" data-rmmedia="' + m.id + '" aria-label="Hapus media">×</button>' +
-          '</div>';
-        }).join('') + '</div>';
-      }
-      var actionsHtml = i === 0 ? '' : '<div class="media-actions">' +
-        '<button class="mini" data-pick="photo:cam" data-cp="' + p.id + '">Kamera foto</button>' +
-        '<button class="mini" data-pick="video:cam" data-cp="' + p.id + '">Video</button>' +
-        '<button class="mini" data-pick="photo:file" data-cp="' + p.id + '">Foto dari galeri</button>' +
-        '<button class="mini" data-pick="video:file" data-cp="' + p.id + '">Video dari galeri</button>' +
-      '</div>';
 
       return '<li class="entry' + (i === 0 ? ' is-start' : '') + '">' +
         '<div class="km">' + fmt(p.km, 0) + '<span>km</span></div>' +
@@ -896,10 +946,9 @@
           '<p class="meta">' + meta + '</p>' +
           geoHtml +
           (p.note ? '<p class="note">' + esc(p.note) + '</p>' : '') +
-          mediaHtml + actionsHtml +
         '</div>' +
         '<div class="pct">' + fmt(p.pct, 0) + '<span>%</span>' +
-          (charged ? '<em>cas → ' + fmt(p.chargeTo, 0) + '%</em>' : '') + '</div>' +
+          (charged ? '<em>cas jadi ' + fmt(p.chargeTo, 0) + '%</em>' : '') + '</div>' +
         (p.id === 'start'
           ? '<span class="del" hidden></span>'
           : '<button class="del" data-del="' + p.id + '" title="Hapus catatan" aria-label="Hapus catatan ' + esc(p.place) + '">×</button>') +
@@ -911,9 +960,10 @@
         '<div>' +
           '<h1>' + esc(t.from) + ' → ' + esc(t.to) + '</h1>' +
           '<p class="sub">' +
-            (t.date ? fmtDate(t.date) + ' · ' : '') +
-            'mulai ' + fmt(clampPct(t.startPct), 0) + '% · ' +
-            (st.points.length - 1) + ' pemberhentian' +
+            (t.date ? fmtDate(t.date) + '. ' : '') +
+            'Mulai ' + fmt(clampPct(t.startPct), 0) + '%, ' +
+            (st.points.length - 1) + ' pemberhentian tercatat. ' +
+            '<a href="#" data-goto-media>' + (docCount ? docCount + ' dokumentasi di album trip' : 'Belum ada dokumentasi') + '</a>' +
           '</p>' +
         '</div>' +
         '<button class="btn ghost small" data-del-trip>Hapus trip</button>' +
@@ -926,14 +976,14 @@
       '</div></div>' +
 
       '<div class="stats">' +
-        '<div class="stat"><b>' + fmt(st.totalKm, 0) + '<small> km</small></b><span>Jarak tercatat</span></div>' +
-        '<div class="stat"><b>' + fmt(st.usedPct, 0) + '<small> %</small></b><span>Baterai terkuras' +
-          (st.chargedPct > 0 ? ' (termasuk +' + fmt(st.chargedPct, 0) + '% dari cas)' : '') + '</span></div>' +
-        '<div class="stat"><b>' + (st.perKm == null ? '–' : fmt(st.perKm, 2)) + '<small> %/km</small></b><span>Pemakaian rata-rata</span></div>' +
-        '<div class="stat"><b>' + (st.remainKm == null ? '–' : fmt(st.remainKm, 0)) + '<small> km</small></b><span>Sisa jangkauan dari ' + fmt(st.nowPct, 0) + '%</span></div>' +
+        '<div class="stat"><b>' + fmt(st.totalKm, 0) + '<small>km</small></b><span>Jarak tercatat</span></div>' +
+        '<div class="stat"><b>' + fmt(st.usedPct, 0) + '<small>%</small></b><span>Baterai terkuras' +
+          (st.chargedPct > 0 ? ', termasuk +' + fmt(st.chargedPct, 0) + '% dari cas' : '') + '</span></div>' +
+        '<div class="stat"><b>' + (st.perKm == null ? '–' : fmt(st.perKm, 2)) + '<small>%/km</small></b><span>Pemakaian rata-rata</span></div>' +
+        '<div class="stat"><b>' + (st.remainKm == null ? '–' : fmt(st.remainKm, 0)) + '<small>km</small></b><span>Sisa jangkauan dari ' + fmt(st.nowPct, 0) + '%</span></div>' +
       '</div>' +
 
-      '<h2 class="section-title">Catatan pemberhentian</h2>' +
+      '<h2 class="section-title">Jejak pemberhentian<span>urut jarak tempuh</span></h2>' +
       '<ol class="log">' + rows + '</ol>' +
 
       '<form class="add" id="addForm" autocomplete="off">' +
@@ -949,52 +999,88 @@
         '<button class="btn" type="submit">Catat</button>' +
         '<p class="geo-note" id="geoNote">Tekan “Tandai lokasi” untuk menyimpan titik GPS pemberhentian ini.</p>' +
       '</form>' +
-      '<p class="hint">Data dan media disimpan di browser ini. Isi “Cas jadi” hanya kalau kamu mengisi daya di tempat itu; tambahkan foto atau video lewat tombol di tiap baris.</p>' +
-
-      docSection();
-
-    bindSheet();
+      '<p class="hint">Isi “Cas jadi” hanya kalau kamu mengisi daya di tempat itu. Foto dan video tidak dilampirkan ke catatan; ambil lewat tab “Foto &amp; video”, lalu beri tempat dan catatan sendiri di sana.</p>';
   }
 
-  /* Galeri dokumentasi: semua foto/video milik trip yang sedang dibuka. */
-  function docSection(){
-    var trip = activeTrip();
-    if (!trip) return '';
-    var docs = [];
-    pointsOf(trip).forEach(function(p){
-      (p.media || []).forEach(function(m){ docs.push({ m: m, place: p.place, km: p.km }); });
-    });
-    var photos = docs.filter(function(d){ return d.m.kind !== 'video'; }).length;
+  /* ---------- tampilan dokumentasi (fitur terpisah) ---------- */
+  function renderMedia(host, t){
+    var docs = docsOf(t);
+    var photos = docs.filter(function(d){ return d.kind !== 'video'; }).length;
     var videos = docs.length - photos;
+    var current = activeTrip();
+    if (!draft.place && current){
+      var pts = pointsOf(current);
+      draft.place = pts.length ? (pts[pts.length-1].place || '') : '';
+    }
 
-    var body = docs.length
+    var gps = draft.lat != null && draft.lng != null
+      ? '<span class="live">Titik tersimpan</span> ' + draft.lat.toFixed(5) + ', ' + draft.lng.toFixed(5) +
+        (draft.acc ? ', ±' + Math.round(draft.acc) + ' m' : '') +
+        ' <a href="https://www.google.com/maps?q=' + draft.lat + ',' + draft.lng + '" target="_blank" rel="noopener">lihat di peta</a>'
+      : 'Titik GPS belum diambil. Tekan “Tandai lokasi” kalau ingin menyimpan koordinat pengambilan.';
+
+    var cards = docs.length
       ? '<div class="gallery">' + docs.map(function(d){
-          var m = d.m;
-          var label = m.caption || m.name || '';
-          return '<div class="doc" role="button" tabindex="0" data-media="' + m.id + '" data-name="' + esc(m.name || '') + '" aria-label="Buka ' + esc(label || 'media') + '">' +
+          var label = d.note || d.name || '';
+          return '<div class="doc" role="button" tabindex="0" data-doc="' + d.id + '" aria-label="Buka dokumentasi ' + esc(d.place || label || 'media') + '">' +
             '<span class="thumb">' +
-              (m.thumb
-                ? '<img src="' + m.thumb + '" alt="">'
-                : '<span class="ph">' + (m.kind === 'video' ? 'Video' : 'Foto') + '</span>') +
+              (d.thumb
+                ? '<img src="' + d.thumb + '" alt="">'
+                : '<span class="ph">' + (d.kind === 'video' ? 'Video' : 'Foto') + '</span>') +
             '</span>' +
             '<span class="doc-meta">' +
-              '<span class="doc-title">' + esc(d.place) + ' · ' + fmt(d.km, 0) + ' km</span>' +
+              '<span class="doc-title">' + esc(d.place || 'Tanpa tempat') + '</span>' +
               '<span class="doc-sub">' + esc(label) + '</span>' +
+              '<span class="doc-when">' + esc(fmtWhen(d.at)) + '</span>' +
             '</span>' +
-            (m.kind === 'video' ? '<span class="kind">video</span>' : '') +
-            '<button class="rm" data-rmmedia="' + m.id + '" aria-label="Hapus media">×</button>' +
+            (d.kind === 'video' ? '<span class="kind">video</span>' : '') +
+            '<button class="rm" data-rmdoc="' + d.id + '" aria-label="Hapus dokumentasi">×</button>' +
           '</div>';
         }).join('') + '</div>'
-      : '<p class="empty-doc">Belum ada dokumentasi di trip ini. Foto dan video yang kamu ambil akan terkumpul di sini, dan hanya tampil untuk trip ini.</p>';
+      : '<p class="empty-doc">Album trip ini masih kosong. Tekan “Kamera foto” atau “Rekam video” di atas; hasilnya tersimpan di sini, terpisah dari catatan pemberhentian.</p>';
 
-    return '<h2 class="section-title">Dokumentasi trip</h2>' +
-      '<div class="doc-head">' +
-        '<span class="count">' + (docs.length ? photos + ' foto · ' + videos + ' video' : 'Kosong') + '</span>' +
-        '<span class="grow"></span>' +
-        '<button class="mini" data-open-capture>Tambah dokumentasi</button>' +
-      '</div>' + body;
+    host.innerHTML =
+      '<div class="trip-head">' +
+        '<div>' +
+          '<h1>Foto &amp; video</h1>' +
+          '<p class="sub">Dokumentasi untuk ' + esc(t.from) + ' → ' + esc(t.to) +
+            (t.date ? ', ' + fmtDate(t.date) : '') +
+            '. Setiap foto dan video punya tempat, catatan, dan waktunya sendiri, jadi bisa kamu rapikan tanpa mengubah catatan baterai.</p>' +
+        '</div>' +
+        '<button class="btn ghost small" data-goto-trip>Buka catatan trip</button>' +
+      '</div>' +
+
+      '<div class="capture">' +
+        '<div class="fields">' +
+          '<label>Tempat<input id="capPlace" maxlength="40" placeholder="Purwokerto" value="' + esc(draft.place) + '"></label>' +
+          '<label>Catatan<input id="capNote" maxlength="90" placeholder="SPKLU di sebelah minimarket" value="' + esc(draft.note) + '"></label>' +
+          '<div class="capture-geo">' +
+            '<p class="chip" id="capGps">' + gps + '</p>' +
+            '<button type="button" class="mini" id="capGeoBtn">Tandai lokasi</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="rail">' +
+          '<button type="button" data-cap="photo">' +
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5h3.2L7.8 6h8.4l1.6 2.5H21v10.5H3z"/><circle cx="12" cy="13.6" r="3.4"/></svg>' +
+            'Kamera foto' +
+          '</button>' +
+          '<button type="button" data-cap="video">' +
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="12.5" height="10" rx="1.6"/><path d="M15.5 11.2 21 8.4v7.2l-5.5-2.8z"/></svg>' +
+            'Rekam video' +
+          '</button>' +
+          '<button type="button" class="alt" data-cap="gallery">' +
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.6"/><path d="M3 15.5 8.5 11l4 3.4L16 11l5 4.5"/></svg>' +
+            'Dari galeri' +
+          '</button>' +
+        '</div>' +
+      '</div>' +
+
+      '<h2 class="section-title">Album trip ini<span>' +
+        (docs.length ? photos + ' foto, ' + videos + ' video' : 'kosong') + '</span></h2>' +
+      cards;
   }
 
+  /* ---------- event per tampilan ---------- */
   function bindSheet(){
     var host = document.getElementById('sheet');
 
@@ -1002,16 +1088,20 @@
     if (newBtn) newBtn.onclick = openTripDialog;
 
     var sampleBtn = host.querySelector('[data-sample]');
-    if (sampleBtn) sampleBtn.onclick = function(){ addSample(); };
+    if (sampleBtn) sampleBtn.onclick = addSample;
+
+    var toMedia = host.querySelector('[data-goto-media]');
+    if (toMedia) toMedia.onclick = function(ev){ ev.preventDefault(); setView('media'); };
+
+    var toTrip = host.querySelector('[data-goto-trip]');
+    if (toTrip) toTrip.onclick = function(){ setView('trip'); };
 
     var delTrip = host.querySelector('[data-del-trip]');
     if (delTrip) delTrip.onclick = function(){
       var t = activeTrip();
       if (!t) return;
-      if (!confirm('Hapus trip ' + t.from + ' → ' + t.to + ' beserta catatannya?')) return;
-      (t.checkpoints || []).forEach(function(c){
-        (c.media || []).forEach(function(m){ mediaDelete(m.id); });
-      });
+      if (!confirm('Hapus trip ' + t.from + ' → ' + t.to + ' beserta catatan dan dokumentasinya?')) return;
+      (t.docs || []).forEach(function(d){ mediaDelete(d.id); });
       db.trips = db.trips.filter(function(x){ return x.id !== t.id; });
       db.activeId = db.trips[0] ? db.trips[0].id : null;
       save(); render();
@@ -1021,47 +1111,70 @@
       btn.onclick = function(){
         var t = activeTrip();
         if (!t) return;
-        var removed = (t.checkpoints || []).filter(function(c){ return c.id === btn.dataset.del; })[0];
-        if (removed) (removed.media || []).forEach(function(m){ mediaDelete(m.id); });
         t.checkpoints = (t.checkpoints || []).filter(function(c){ return c.id !== btn.dataset.del; });
         save(); render();
       };
     });
 
-    var openCap = host.querySelector('[data-open-capture]');
-    if (openCap) openCap.onclick = openCapture;
-
-    host.querySelectorAll('[data-pick]').forEach(function(btn){
+    /* dokumentasi */
+    host.querySelectorAll('[data-cap]').forEach(function(btn){
       btn.onclick = function(){
-        var parts = String(btn.dataset.pick || '').split(':');
-        pickMedia(btn.dataset.cp, parts[0] === 'video' ? 'video' : 'photo', parts[1] === 'cam');
+        var mode = btn.dataset.cap;
+        if (mode === 'gallery') pickMedia('photo', false);
+        else pickMedia(mode === 'video' ? 'video' : 'photo', true);
       };
     });
 
-    host.querySelectorAll('[data-rmmedia]').forEach(function(btn){
-      btn.onclick = function(ev){
-        ev.stopPropagation();
-        var t = activeTrip();
-        if (!t) return;
-        var id = btn.dataset.rmmedia;
-        var cp = (t.checkpoints || []).filter(function(c){
-          return (c.media || []).some(function(m){ return m.id === id; });
-        })[0];
-        if (cp) removeMedia(cp.id, id);
-      };
-    });
+    var capPlace = host.querySelector('#capPlace');
+    if (capPlace) capPlace.addEventListener('input', function(){ draft.place = capPlace.value; });
+    var capNote = host.querySelector('#capNote');
+    if (capNote) capNote.addEventListener('input', function(){ draft.note = capNote.value; });
 
-    host.querySelectorAll('[data-media]').forEach(function(tile){
-      function open(){ openViewer(tile.dataset.media, tile.dataset.name); }
-      tile.onclick = function(ev){
-        if (ev.target.closest('[data-rmmedia]')) return;
+    var capGeo = host.querySelector('#capGeoBtn');
+    if (capGeo) capGeo.onclick = function(){
+      var chip = host.querySelector('#capGps');
+      if (!navigator.geolocation){
+        chip.textContent = 'Perangkat ini tidak menyediakan layanan lokasi.';
+        return;
+      }
+      chip.textContent = 'Mengambil titik lokasi…';
+      capGeo.disabled = true;
+      navigator.geolocation.getCurrentPosition(function(pos){
+        capGeo.disabled = false;
+        draft.lat = Number(pos.coords.latitude.toFixed(6));
+        draft.lng = Number(pos.coords.longitude.toFixed(6));
+        draft.acc = Math.round(pos.coords.accuracy || 0);
+        chip.innerHTML = '<span class="live">Titik tersimpan</span> ' +
+          draft.lat.toFixed(5) + ', ' + draft.lng.toFixed(5) +
+          (draft.acc ? ', ±' + draft.acc + ' m' : '') +
+          ' <a href="https://www.google.com/maps?q=' + draft.lat + ',' + draft.lng + '" target="_blank" rel="noopener">lihat di peta</a>';
+      }, function(err){
+        capGeo.disabled = false;
+        chip.textContent = err && err.code === 1
+          ? 'Izin lokasi ditolak. Aktifkan izin lokasi aplikasi ini, lalu coba lagi.'
+          : 'Titik lokasi belum didapat. Cari tempat terbuka dan coba lagi.';
+      }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
+    };
+
+    host.querySelectorAll('[data-doc]').forEach(function(card){
+      function open(){ openViewer(card.dataset.doc); }
+      card.onclick = function(ev){
+        if (ev.target.closest('[data-rmdoc]')) return;
         open();
       };
-      tile.onkeydown = function(ev){
+      card.onkeydown = function(ev){
         if (ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); open(); }
       };
     });
 
+    host.querySelectorAll('[data-rmdoc]').forEach(function(btn){
+      btn.onclick = function(ev){
+        ev.stopPropagation();
+        removeDoc(btn.dataset.rmdoc);
+      };
+    });
+
+    /* form catatan pemberhentian */
     var geoBtn = host.querySelector('#geoBtn');
     if (geoBtn) geoBtn.onclick = function(){
       var note = host.querySelector('#geoNote');
@@ -1079,8 +1192,8 @@
         host.querySelector('input[name="lat"]').value = lat.toFixed(6);
         host.querySelector('input[name="lng"]').value = lng.toFixed(6);
         host.querySelector('input[name="acc"]').value = String(acc);
-        note.innerHTML = '<span class="live">Titik tersimpan</span> · ' +
-          lat.toFixed(5) + ', ' + lng.toFixed(5) + ' (±' + acc + ' m) · ' +
+        note.innerHTML = '<span class="live">Titik tersimpan</span> ' +
+          lat.toFixed(5) + ', ' + lng.toFixed(5) + ' (±' + acc + ' m) ' +
           '<a href="https://www.google.com/maps?q=' + lat + ',' + lng + '" target="_blank" rel="noopener">lihat di peta</a>';
       }, function(err){
         geoBtn.disabled = false;
@@ -1132,7 +1245,7 @@
     renderSheet();
   }
 
-  /* ---------- sample ---------- */
+  /* ---------- contoh ---------- */
   function addSample(){
     var trip = {
       id: uid(),
@@ -1141,18 +1254,19 @@
       date: new Date().toISOString().slice(0, 10),
       startPct: 100,
       checkpoints: [
-                {id: uid(), place: 'Kebumen',   km: 95,  pct: 64,  chargeTo: null, lat: -7.6736, lng: 109.6519, acc: 14, note: 'Berhenti sebentar, tidak mengisi daya.', at: ''},
-        {id: uid(), place: 'Purwokerto', km: 182, pct: 31, chargeTo: 94,   lat: -7.4243, lng: 109.2392, acc: 9, note: 'Isi daya di SPKLU, makan siang.', at: ''},
-        {id: uid(), place: 'Banjar',    km: 264, pct: 58,  chargeTo: null, note: '', at: ''},
-        {id: uid(), place: 'Bandung',   km: 345, pct: 33,  chargeTo: null, note: 'Sampai. Catat juga di tempat tujuan.', at: ''}
-      ]
+        {id: uid(), place: 'Kebumen',   km: 95,  pct: 64, chargeTo: null, lat: -7.6736, lng: 109.6519, acc: 14, note: 'Berhenti sebentar, tidak mengisi daya.', at: ''},
+        {id: uid(), place: 'Purwokerto', km: 182, pct: 31, chargeTo: 94,  lat: -7.4243, lng: 109.2392, acc: 9,  note: 'Isi daya di SPKLU, makan siang.', at: ''},
+        {id: uid(), place: 'Banjar',    km: 264, pct: 58, chargeTo: null, note: '', at: ''},
+        {id: uid(), place: 'Bandung',   km: 345, pct: 33, chargeTo: null, note: 'Sampai. Catat juga di tempat tujuan.', at: ''}
+      ],
+      docs: []
     };
     db.trips.unshift(trip);
     db.activeId = trip.id;
     save(); render();
   }
 
-  /* ---------- dialog ---------- */
+  /* ---------- dialog trip ---------- */
   var dialog = document.getElementById('tripDialog');
   var tripForm = document.getElementById('tripForm');
 
@@ -1182,7 +1296,8 @@
       to: to,
       date: String(f.get('date') || ''),
       startPct: clampPct(f.get('startPct')),
-      checkpoints: []
+      checkpoints: [],
+      docs: []
     };
     db.trips.unshift(trip);
     db.activeId = trip.id;
@@ -1197,20 +1312,30 @@
     var btn = ev.target.closest('[data-trip]');
     if (!btn) return;
     db.activeId = btn.dataset.trip;
+    draft = {place: '', note: '', lat: null, lng: null, acc: null};
     save(); render();
   };
 
+  document.querySelectorAll('.viewswitch [data-view]').forEach(function(btn){
+    btn.onclick = function(){ setView(btn.dataset.view); };
+  });
+
   /* ---------- init ---------- */
+  var deepLinkAct = null;
+
   function applyDeepLink(){
-    var act = null;
-    try{ act = new URLSearchParams(location.search).get('act'); }catch(e){ return; }
-    if (!act) return;
+    try{ deepLinkAct = new URLSearchParams(location.search).get('act'); }catch(e){ return; }
+    if (!deepLinkAct) return;
     try{ history.replaceState(null, '', location.pathname); }catch(e){}
-    if (act === 'photo' || act === 'video'){
-      openCapture();
+    if (deepLinkAct === 'photo' || deepLinkAct === 'video'){
+      setView('media');
+      var rail = document.querySelector('.rail [data-cap="' + (deepLinkAct === 'video' ? 'video' : 'photo') + '"]');
+      if (rail) rail.focus();
+      toast('Tekan ' + (deepLinkAct === 'video' ? '“Rekam video”' : '“Kamera foto”') + ' untuk mulai.');
       return;
     }
-    if (act === 'note'){
+    if (deepLinkAct === 'note'){
+      setView('trip');
       var form = document.getElementById('addForm');
       if (!form) return;
       form.scrollIntoView({ block: 'center' });
@@ -1230,6 +1355,8 @@
   var updateBody = document.getElementById('updateBody');
   var updateAction = document.getElementById('updateAction');
   var updateUrl = '';
+
+  function openDialog(d){ if (d) d.showModal(); }
 
   if (bridge){
     updateBtn.hidden = false;

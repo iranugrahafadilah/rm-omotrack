@@ -58,8 +58,8 @@ public class MainActivity extends Activity {
     private String geoOrigin;
 
     /* Versi aplikasi + sumber info update (ubah ke URL host-mu sendiri). */
-    private static final int VERSION_CODE = 2;
-    private static final String VERSION_NAME = "1.1";
+    private static final int VERSION_CODE = 3;
+    private static final String VERSION_NAME = "1.2";
     private static final String UPDATE_URL =
             "https://raw.githubusercontent.com/iranugrahafadilah/rm-omotrack/main/update/version.json";
 
