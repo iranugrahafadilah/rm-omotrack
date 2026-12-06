@@ -1,0 +1,40 @@
+{
+  "name": "OmoTrack — catatan baterai perjalanan",
+  "short_name": "OmoTrack",
+  "description": "Catat sisa baterai tiap pemberhentian, lengkap dengan foto dan video.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "lang": "id",
+  "background_color": "#e5eae8",
+  "theme_color": "#13201c",
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Ambil foto",
+      "short_name": "Foto",
+      "description": "Foto bukti untuk pemberhentian terakhir",
+      "url": "./?act=photo",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Rekam video",
+      "short_name": "Video",
+      "description": "Rekam video untuk pemberhentian terakhir",
+      "url": "./?act=video",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Catat pemberhentian",
+      "short_name": "Catat",
+      "description": "Isi tempat, jarak, dan sisa baterai",
+      "url": "./?act=note",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

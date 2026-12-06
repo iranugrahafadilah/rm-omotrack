@@ -1,0 +1,16 @@
+# hasil build (dibuat ulang oleh android/build.sh)
+android/build/
+android/assets/
+
+# kunci tanda tangan APK: jangan di-commit, simpan cadangannya
+android/.keystore
+
+# artefak lokal
+.server.log
+.server.pid
+.tmp/
+artifacts/
+
+# APK hasil build di root + berkas tanda tangan pendamping
+/OmoTrack-*.apk
+*.idsig
