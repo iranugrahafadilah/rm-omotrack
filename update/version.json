@@ -1,6 +1,6 @@
 {
-  "versionCode": 4,
-  "versionName": "1.3",
-  "apkUrl": "https://raw.githubusercontent.com/iranugrahafadilah/rm-omotrack/main/dist/OmoTrack-1.3.apk",
-  "notes": "Titik awal dan tujuan trip kini bisa ditandai dengan GPS. Foto dan video punya album sendiri per trip."
+  "versionCode": 5,
+  "versionName": "1.4",
+  "apkUrl": "https://raw.githubusercontent.com/iranugrahafadilah/rm-omotrack/main/dist/OmoTrack-1.4.apk",
+  "notes": "Tampilan baru bergaya aplikasi: tab bar bawah, tombol catat melayang, kartu, dan dialog bottom sheet."
 }

@@ -2,144 +2,167 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>OmoTrack — catatan baterai tiap pemberhentian</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="manifest" href="./manifest.webmanifest">
-<meta name="theme-color" content="#0f1a16">
+<meta name="theme-color" content="#f1f4f1">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="OmoTrack">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <style>
   :root{
-    --paper:#e7ebe6;
-    --sheet:#fcfdfa;
-    --ink:#0f1a16;
-    --muted:#59665f;
-    --line:#cbd4ce;
-    --route:#1b5a77;
-    --batt:#a96a06;
-    --ok:#2a7355;
-    --wash:#eef1ec;
+    --bg:#f1f4f1;
+    --surface:#ffffff;
+    --surface-2:#e9eeea;
+    --ink:#0d1a15;
+    --muted:#5d6b64;
+    --line:#e2e8e3;
+    --route:#186a8a;
+    --batt:#a86b08;
+    --ok:#227a53;
+    --shadow:0 1px 2px rgba(13,26,21,.05), 0 10px 28px rgba(13,26,21,.06);
   }
   *{box-sizing:border-box}
   html,body{margin:0}
   body{
     font-family:'Archivo',ui-sans-serif,system-ui,sans-serif;
-    background:var(--paper); color:var(--ink);
+    background:var(--bg); color:var(--ink);
     font-size:14px; line-height:1.5;
     font-variant-numeric:tabular-nums;
     -webkit-font-smoothing:antialiased;
+    -webkit-tap-highlight-color:transparent;
     min-height:100vh;
+    overscroll-behavior-y:contain;
   }
   button{font:inherit; color:inherit}
   svg{display:block}
 
   .app{
     display:grid;
-    grid-template-columns:272px minmax(0,1fr);
+    grid-template-columns:280px minmax(0,1fr);
     grid-template-rows:auto minmax(0,1fr);
     min-height:100vh;
+    min-height:100dvh;
   }
 
-  /* ---------- top bar ---------- */
+  /* ---------- app bar ---------- */
   .top{
     grid-column:1/-1;
-    position:sticky; top:0; z-index:20;
-    display:flex; align-items:center; gap:16px;
-    padding:11px 24px;
+    position:sticky; top:0; z-index:30;
+    display:flex; align-items:center; gap:14px;
+    padding:12px 24px;
+    background:rgba(241,244,241,.86);
     border-bottom:1px solid var(--line);
-    background:var(--sheet);
+    backdrop-filter:saturate(160%) blur(14px);
+    -webkit-backdrop-filter:saturate(160%) blur(14px);
   }
-  .brand{font-size:16px; font-weight:500; letter-spacing:-.02em}
+  .brand{font-size:16.5px; font-weight:500; letter-spacing:-.025em}
   .brand b{font-weight:700}
   .top .spacer{flex:1}
-  .top .tagline{font-size:12.5px; color:var(--muted)}
-
+  .trip-chip{
+    display:none; min-width:0; font-size:12.5px; font-weight:600; color:var(--muted);
+    max-width:42vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
   .viewswitch{
-    display:flex; gap:2px; padding:2px;
-    background:var(--wash); border:1px solid var(--line); border-radius:3px;
+    display:flex; gap:2px; padding:3px;
+    background:var(--surface-2); border-radius:999px;
   }
   .viewswitch button{
-    border:0; background:transparent; border-radius:2px;
-    padding:5px 11px; font-size:12.5px; font-weight:600; color:var(--muted);
-    cursor:pointer; white-space:nowrap;
+    border:0; background:transparent; border-radius:999px;
+    padding:6px 14px; font-size:12.5px; font-weight:600; color:var(--muted); cursor:pointer;
+    transition:background-color .15s ease, color .15s ease;
   }
   .viewswitch button:hover{color:var(--ink)}
   .viewswitch button[aria-selected="true"]{
-    background:var(--sheet); color:var(--ink);
-    box-shadow:inset 0 0 0 1px var(--line);
+    background:var(--surface); color:var(--ink); box-shadow:0 1px 2px rgba(13,26,21,.08);
   }
 
   .btn{
-    background:var(--ink); color:#fff; border:1px solid var(--ink); border-radius:2px;
-    padding:8px 15px; font-weight:600; font-size:13px; cursor:pointer;
+    background:var(--ink); color:#fff; border:1px solid var(--ink);
+    border-radius:12px; padding:9px 16px; font-weight:600; font-size:13px; cursor:pointer;
+    min-height:38px;
+    transition:transform .12s ease, background-color .15s ease, border-color .15s ease;
   }
-  .btn:hover{background:#22322b; border-color:#22322b}
-  .btn.ghost{background:transparent; color:var(--ink); border-color:var(--line)}
-  .btn.ghost:hover{background:#fff; border-color:var(--muted)}
-  .btn.small{padding:5px 10px; font-size:12.5px}
+  .btn:active{transform:scale(.97)}
+  .btn:hover{background:#1d322a; border-color:#1d322a}
+  .btn.ghost{background:var(--surface); color:var(--ink); border-color:var(--line)}
+  .btn.ghost:hover{background:#fff; border-color:#cbd4ce}
+  .btn.small{padding:6px 11px; font-size:12.5px; min-height:32px; border-radius:10px}
   .mini{
-    background:transparent; border:1px solid var(--line); border-radius:2px;
-    padding:4px 9px; font-size:11.5px; color:var(--muted); cursor:pointer;
+    background:var(--surface); border:1px solid var(--line); border-radius:999px;
+    padding:6px 12px; font-size:11.5px; font-weight:600; color:var(--muted); cursor:pointer;
+    white-space:nowrap; min-height:30px;
+    transition:transform .12s ease, color .15s ease, border-color .15s ease;
   }
+  .mini:active{transform:scale(.96)}
   .mini:hover{border-color:var(--muted); color:var(--ink)}
   .mini[disabled]{opacity:.55; cursor:default}
 
   :focus-visible{outline:2px solid var(--route); outline-offset:2px}
 
-  /* ---------- index ---------- */
+  /* ---------- trip rail ---------- */
   .index{
     border-right:1px solid var(--line);
-    background:var(--sheet);
-    padding:18px 12px 40px;
+    padding:20px 14px 40px;
     overflow-y:auto;
   }
-  .index h2{
-    font-size:12px; font-weight:600; color:var(--muted);
-    margin:0 0 8px 10px;
-  }
+  .index h2{font-size:12px; font-weight:600; color:var(--muted); margin:0 0 10px 12px}
   .trip{
     display:block; width:100%; text-align:left;
-    background:transparent; border:0; border-left:2px solid transparent;
-    padding:9px 10px 10px 12px; cursor:pointer; border-radius:0 2px 2px 0;
+    background:transparent; border:0; border-radius:14px;
+    padding:11px 12px; cursor:pointer;
+    transition:background-color .15s ease, transform .12s ease;
   }
-  .trip:hover{background:var(--wash)}
-  .trip.is-active{border-left-color:var(--route); background:#edf1f5}
+  .trip:hover{background:var(--surface)}
+  .trip:active{transform:scale(.99)}
+  .trip.is-active{background:var(--surface); box-shadow:var(--shadow)}
   .trip-name{display:block; font-size:13.5px; font-weight:600; line-height:1.35}
   .trip-meta{display:block; font-size:11.5px; color:var(--muted); margin-top:3px}
-  .empty{font-size:13px; color:var(--muted); margin:0 10px; line-height:1.55; max-width:34ch}
+  .empty{font-size:13px; color:var(--muted); margin:0 12px; line-height:1.6; max-width:32ch}
 
-  /* ---------- sheet ---------- */
-  .sheet{padding:30px 40px 90px; overflow-y:auto}
-  .sheet-inner{max-width:940px; margin:0 auto}
+  /* ---------- screen ---------- */
+  .sheet{padding:26px 32px 90px; overflow-y:auto}
+  .sheet-inner{max-width:900px; margin:0 auto; animation:screenIn .22s ease-out}
+  @keyframes screenIn{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
 
-  .trip-head{display:flex; align-items:flex-start; gap:20px}
-  .trip-head > div{flex:1; min-width:0}
-  h1{margin:0; font-size:clamp(27px,3.6vw,44px); line-height:1.02; letter-spacing:-.045em; font-weight:700}
-  .trip-head .sub{margin:10px 0 0; font-size:13px; color:var(--muted); max-width:52ch}
-  .trip-head .sub a{color:var(--route)}
-
+  .screen{display:flex; align-items:flex-start; gap:18px; margin-bottom:20px}
+  .screen > div{flex:1; min-width:0}
+  h1{margin:0; font-size:clamp(26px,3.4vw,40px); line-height:1.06; letter-spacing:-.045em; font-weight:700}
+  .screen .sub{margin:9px 0 0; font-size:13px; color:var(--muted); max-width:54ch; line-height:1.6}
+  .screen .sub a{color:var(--route); text-decoration:none; font-weight:600}
+  .screen .sub a:hover{text-decoration:underline}
   .trip-geo{display:flex; gap:18px; flex-wrap:wrap; margin:12px 0 0; font-size:12px; color:var(--muted); line-height:1.5}
-  .trip-geo b{font-weight:600; color:var(--ink); margin-right:4px}
+  .trip-geo b{font-weight:600; color:var(--ink); margin-right:5px}
   .trip-geo a{color:var(--route); text-decoration:none}
   .trip-geo a:hover{text-decoration:underline}
-  .field .geo-note{margin:6px 0 0; font-size:11px; line-height:1.45}
+
+  /* ---------- cards ---------- */
+  .card{
+    background:var(--surface); border-radius:18px; box-shadow:var(--shadow);
+    padding:16px 18px;
+  }
+  .card + .card{margin-top:14px}
 
   /* ---------- ribbon ---------- */
-  .ribbon-scroll{overflow-x:auto; margin:26px 0 4px; padding-bottom:6px}
+  .ribbon-card{padding:18px 10px 10px}
+  .ribbon-scroll{overflow-x:auto; padding-bottom:6px}
   .ribbon-scroll::-webkit-scrollbar{height:6px}
-  .ribbon-scroll::-webkit-scrollbar-thumb{background:#b9c6c0; border-radius:3px}
+  .ribbon-scroll::-webkit-scrollbar-thumb{background:#cbd6cf; border-radius:3px}
   .ribbon-scroll{scrollbar-width:thin}
-  .ribbon{position:relative; height:118px; min-width:560px}
-  .ribbon-inner{position:absolute; top:0; bottom:0; left:56px; right:56px}
-  .ribbon-track{position:absolute; left:0; right:0; top:43px; height:1px; background:var(--route); opacity:.4}
+  .ribbon{position:relative; height:118px; min-width:560px; margin:0 8px}
+  .ribbon-inner{position:absolute; top:0; bottom:0; left:52px; right:52px}
+  .ribbon-track{position:absolute; left:0; right:0; top:43px; height:2px; border-radius:2px; background:var(--surface-2)}
+  .ribbon-track i{
+    position:absolute; left:0; top:0; bottom:0; border-radius:2px;
+    background:linear-gradient(90deg, var(--route), #4a93b1);
+  }
   .stop{
     position:absolute; top:0; transform:translateX(-50%);
-    width:106px; display:grid; grid-template-rows:28px 18px auto; justify-items:center;
+    width:106px; display:grid; grid-template-rows:28px 20px auto; justify-items:center;
     text-align:center;
   }
   .stop.tight .place{margin-top:23px}
@@ -147,48 +170,48 @@
   .stop.charge .pct{color:var(--batt)}
   .stop .pct em{font-style:normal; font-weight:500; font-size:12px}
   .stop .dot{
-    width:9px; height:9px; border-radius:50%; align-self:center;
-    background:var(--sheet); border:2px solid var(--route);
+    width:11px; height:11px; border-radius:50%; align-self:center;
+    background:var(--surface); border:2.5px solid var(--route);
+    box-shadow:0 0 0 3px rgba(24,106,138,.10);
   }
-  .stop.charge .dot{background:var(--batt); border-color:var(--batt)}
+  .stop.charge .dot{background:var(--batt); border-color:var(--batt); box-shadow:0 0 0 3px rgba(168,107,8,.14)}
   .stop .place{font-size:12px; line-height:1.3; margin-top:6px; padding:0 2px}
   .stop .km{font-size:11px; color:var(--muted); margin-top:1px}
 
   /* ---------- readouts ---------- */
-  .stats{
-    display:grid; grid-template-columns:repeat(4,1fr);
-    border-top:1px solid var(--line); border-bottom:1px solid var(--line);
-  }
-  .stat{padding:14px 16px 16px; border-left:1px solid var(--line)}
-  .stat:first-child{border-left:0; padding-left:0}
-  .stat b{display:block; font-size:28px; font-weight:700; letter-spacing:-.045em; line-height:1.05}
+  .stats-card{display:grid; grid-template-columns:repeat(4,1fr); padding:4px 6px}
+  .stat{padding:14px 14px 16px}
+  .stat + .stat{border-left:1px solid var(--line)}
+  .stat b{display:block; font-size:27px; font-weight:700; letter-spacing:-.045em; line-height:1.05}
   .stat b small{font-size:12.5px; font-weight:500; letter-spacing:0; color:var(--muted); margin-left:3px}
   .stat span{display:block; font-size:11.5px; color:var(--muted); margin-top:5px; line-height:1.35}
 
   /* ---------- log ---------- */
-  .section-title{font-size:13px; font-weight:600; letter-spacing:-.01em; margin:34px 0 6px}
-  .section-title span{font-weight:400; color:var(--muted); margin-left:6px; font-size:12px}
+  .section-title{font-size:13px; font-weight:600; letter-spacing:-.01em; margin:26px 4px 10px; display:flex; align-items:baseline; gap:8px}
+  .section-title span{font-weight:400; color:var(--muted); font-size:12px}
+  .log-card{padding:4px 18px}
   .log{list-style:none; margin:0; padding:0}
   .entry{
-    display:grid; grid-template-columns:72px minmax(0,1fr) 92px 24px;
+    display:grid; grid-template-columns:68px minmax(0,1fr) 92px 26px;
     gap:14px; align-items:start;
-    padding:14px 0; border-bottom:1px solid var(--line);
+    padding:16px 0; border-bottom:1px solid var(--line);
   }
+  .entry:last-child{border-bottom:0}
   .entry .km{font-size:13px; font-weight:600; padding-top:2px}
   .entry .km span{font-weight:400; font-size:11px; color:var(--muted); margin-left:2px}
   .entry h3{margin:0; font-size:15px; font-weight:600; letter-spacing:-.015em; line-height:1.3}
-  .entry .meta{margin:3px 0 0; font-size:12px; color:var(--muted); line-height:1.45}
-  .entry .note{margin:5px 0 0; font-size:12.5px; line-height:1.55; color:#283832}
+  .entry .meta{margin:4px 0 0; font-size:12px; color:var(--muted); line-height:1.5}
+  .entry .note{margin:6px 0 0; font-size:12.5px; line-height:1.6; color:#33443d}
   .entry .pct{text-align:right; font-size:19px; font-weight:600; letter-spacing:-.03em}
   .entry .pct span{font-size:12px; font-weight:500; color:var(--muted)}
-  .entry .pct em{display:block; font-style:normal; font-size:11.5px; font-weight:600; color:var(--batt); margin-top:2px}
+  .entry .pct em{display:block; font-style:normal; font-size:11.5px; font-weight:600; color:var(--batt); margin-top:3px}
   .entry.is-start .km{color:var(--muted)}
-  .entry .geo{margin:4px 0 0; font-size:12px; color:var(--muted)}
+  .entry .geo{margin:5px 0 0; font-size:12px; color:var(--muted)}
   .entry .geo a{color:var(--route); text-decoration:none}
   .entry .geo a:hover{text-decoration:underline}
   .del{
     background:transparent; border:0; color:var(--muted); cursor:pointer;
-    font-size:16px; line-height:1; padding:2px 0 6px; border-radius:2px;
+    font-size:16px; line-height:1; padding:4px 0 8px; border-radius:10px;
   }
   .del:hover{color:#a33a1c}
   .del[hidden]{visibility:hidden; display:block}
@@ -196,178 +219,238 @@
   /* ---------- add form ---------- */
   .add{
     display:grid; grid-template-columns:1.6fr .6fr .6fr .7fr 1.25fr auto;
-    gap:12px; align-items:end;
-    margin-top:22px; padding:16px;
-    background:var(--sheet); border:1px solid var(--line); border-radius:3px;
+    gap:12px; align-items:end; margin-top:14px;
   }
-  .add label{display:block; font-size:11.5px; color:var(--muted)}
-  .add input{
-    width:100%; margin-top:4px; padding:6px 2px;
-    border:0; border-bottom:1px solid var(--line); background:transparent;
-    font:inherit; font-size:13.5px; color:var(--ink); border-radius:0;
+  .add label, .capture label, .field label{display:block; font-size:11.5px; color:var(--muted); font-weight:500}
+  input{
+    width:100%; margin-top:6px; padding:10px 12px;
+    border:1px solid transparent; border-radius:12px; background:var(--surface-2);
+    font:inherit; font-size:14px; color:var(--ink);
+    transition:background-color .15s ease, border-color .15s ease;
   }
-  .add input:focus{outline:0; border-bottom-color:var(--route)}
-  .add input::placeholder{color:#9aa8a3}
-  .place-row{display:flex; gap:6px; align-items:center}
+  input:focus{outline:0; background:var(--surface); border-color:var(--route)}
+  input::placeholder{color:#93a19a}
+  .place-row{display:flex; gap:8px; align-items:flex-end}
   .place-row input{flex:1 1 auto; min-width:0; width:auto}
-  .place-row .mini{flex:0 0 auto; white-space:nowrap; padding:4px 8px}
-  .geo-note{grid-column:1/-1; font-size:11.5px; color:var(--muted); margin:4px 0 0; line-height:1.45}
+  .place-row .mini{flex:0 0 auto; margin-bottom:2px}
+  .geo-note{grid-column:1/-1; font-size:11.5px; color:var(--muted); margin:2px 0 0; line-height:1.5}
   .geo-note a{color:var(--route)}
   .geo-note .live{color:var(--ok); font-weight:600}
-  .hint{font-size:12px; color:var(--muted); margin:14px 0 0; line-height:1.5; max-width:70ch}
+  .field .geo-note{margin:6px 0 0; font-size:11px}
+  .hint{font-size:12px; color:var(--muted); margin:14px 4px 0; line-height:1.6; max-width:72ch}
 
-  /* ---------- capture (fitur terpisah) ---------- */
-  .capture{
-    margin-top:24px; padding:16px;
-    background:var(--sheet); border:1px solid var(--line); border-radius:3px;
-  }
+  /* ---------- capture ---------- */
+  .capture{margin-top:16px}
   .capture .fields{display:grid; grid-template-columns:1.1fr 1.4fr; gap:16px}
-  .capture label{display:block; font-size:11.5px; color:var(--muted)}
-  .capture input{
-    width:100%; margin-top:4px; padding:6px 2px;
-    border:0; border-bottom:1px solid var(--line); background:transparent;
-    font:inherit; font-size:13.5px; color:var(--ink); border-radius:0;
-  }
-  .capture input:focus{outline:0; border-bottom-color:var(--route)}
-  .capture input::placeholder{color:#9aa8a3}
-  .rail{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:16px}
+  .rail{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:16px}
   .rail button{
-    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px;
-    min-height:78px; padding:10px 8px;
-    border:1px solid var(--ink); border-radius:3px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
+    min-height:84px; padding:12px 8px;
+    border:1px solid var(--ink); border-radius:16px;
     background:var(--ink); color:#fff; cursor:pointer;
     font-size:12.5px; font-weight:600;
+    transition:transform .12s ease, background-color .15s ease;
   }
-  .rail button:hover{background:#22322b}
-  .rail button.alt{background:transparent; color:var(--ink); border-color:var(--line)}
-  .rail button.alt:hover{background:#fff; border-color:var(--muted)}
-  .rail svg{width:21px; height:21px; stroke:currentColor; fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round}
-  .chip{
-    flex:1 1 280px; font-size:11.5px; color:var(--muted); margin:0; line-height:1.45;
-  }
-  .capture-geo{
-    grid-column:1/-1; display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:2px;
-  }
+  .rail button:active{transform:scale(.975)}
+  .rail button:hover{background:#1d322a}
+  .rail button.alt{background:var(--surface-2); color:var(--ink); border-color:transparent}
+  .rail button.alt:hover{background:#e2e9e4}
+  .rail svg{width:22px; height:22px; stroke:currentColor; fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round}
+  .chip{flex:1 1 280px; font-size:11.5px; color:var(--muted); margin:0; line-height:1.5}
+  .capture-geo{grid-column:1/-1; display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:2px}
   .chip a{color:var(--route)}
   .chip .live{color:var(--ok); font-weight:600}
 
   /* ---------- album ---------- */
-  .gallery{display:grid; grid-template-columns:repeat(auto-fill, minmax(158px, 1fr)); gap:14px; margin-top:4px}
+  .gallery{display:grid; grid-template-columns:repeat(auto-fill, minmax(160px, 1fr)); gap:14px}
   .doc{
     position:relative; display:block; width:100%; padding:0; overflow:hidden; text-align:left;
-    border:1px solid var(--line); border-radius:3px; background:var(--sheet); cursor:pointer;
+    border:0; border-radius:16px; background:var(--surface); box-shadow:var(--shadow); cursor:pointer;
+    transition:transform .12s ease;
   }
-  .doc:hover{border-color:var(--muted)}
+  .doc:active{transform:scale(.99)}
   .doc:focus-visible{outline:2px solid var(--route); outline-offset:2px}
-  .doc .thumb{display:block; aspect-ratio:4/3; background:#dfe6e3}
+  .doc .thumb{display:block; aspect-ratio:4/3; background:var(--surface-2)}
   .doc .thumb img{width:100%; height:100%; object-fit:cover; display:block}
   .doc .ph{display:grid; place-items:center; height:100%; font-size:11.5px; color:var(--muted)}
-  .doc .doc-meta{display:block; padding:8px 9px 10px}
+  .doc .doc-meta{display:block; padding:10px 12px 12px}
   .doc .doc-title{display:block; font-size:12.5px; font-weight:600; line-height:1.3}
   .doc .doc-sub{
-    display:block; font-size:11.5px; color:var(--muted); margin-top:2px; line-height:1.35;
+    display:block; font-size:11.5px; color:var(--muted); margin-top:2px; line-height:1.4;
     overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
   }
-  .doc .doc-when{display:block; font-size:11px; color:var(--muted); margin-top:5px}
+  .doc .doc-when{display:block; font-size:11px; color:var(--muted); margin-top:6px}
   .doc .kind{
-    position:absolute; bottom:auto; left:6px; top:6px;
-    font-size:10px; background:rgba(15,26,22,.78); color:#fff; padding:1px 5px; border-radius:2px;
+    position:absolute; left:10px; top:10px;
+    font-size:10px; font-weight:600; background:rgba(13,26,21,.72); color:#fff;
+    padding:3px 7px; border-radius:999px;
   }
   .doc .rm{
-    position:absolute; top:0; right:0; width:24px; height:24px; border:0; padding:0;
-    background:rgba(15,26,22,.72); color:#fff; font-size:13px; line-height:24px;
-    cursor:pointer; border-radius:0 0 0 2px;
+    position:absolute; top:8px; right:8px; width:28px; height:28px; border:0; padding:0;
+    background:rgba(13,26,21,.62); color:#fff; font-size:14px; line-height:28px;
+    cursor:pointer; border-radius:999px;
   }
   .doc .rm:hover{background:#a33a1c}
-  .empty-doc{font-size:12.5px; color:var(--muted); margin:0; line-height:1.6; max-width:58ch}
+  .empty-doc{font-size:12.5px; color:var(--muted); margin:0; line-height:1.65; max-width:58ch}
 
   /* ---------- viewer ---------- */
   .viewer{
     position:fixed; inset:0; z-index:60; display:none;
-    align-items:center; justify-content:center; padding:26px;
-    background:rgba(8,15,13,.94);
+    align-items:center; justify-content:center; padding:24px;
+    background:rgba(9,17,14,.94);
   }
-  .viewer.open{display:flex}
-  .viewer .holder{max-width:100%; max-height:100%; display:flex; padding-bottom:96px}
-  .viewer img,.viewer video{max-width:100%; max-height:80vh; border-radius:2px}
+  .viewer.open{display:flex; animation:fadeIn .18s ease-out}
+  @keyframes fadeIn{from{opacity:0} to{opacity:1}}
+  .viewer .holder{max-width:100%; max-height:100%; display:flex; padding-bottom:118px}
+  .viewer img,.viewer video{max-width:100%; max-height:76vh; border-radius:14px}
   .viewer-bar{
-    position:absolute; left:0; right:0; bottom:14px;
-    display:flex; gap:10px; align-items:center; justify-content:center;
-    padding:0 20px; flex-wrap:wrap;
+    position:absolute; left:0; right:0; bottom:0;
+    display:flex; gap:10px; align-items:center; justify-content:center; flex-wrap:wrap;
+    padding:14px 18px calc(18px + env(safe-area-inset-bottom));
+    background:rgba(9,17,14,.9);
   }
   .viewer-fields{display:flex; gap:8px; flex:1 1 420px; max-width:620px}
   .viewer-fields input{
-    flex:1; min-width:0; padding:8px 10px; border-radius:2px; border:1px solid #46554f;
-    background:rgba(255,255,255,.95); color:var(--ink); font:inherit; font-size:13px;
+    flex:1; min-width:0; padding:10px 12px; border-radius:12px; border:1px solid #46554f;
+    background:rgba(255,255,255,.96); color:var(--ink); font:inherit; font-size:13px; margin:0;
   }
   .viewer-actions{display:flex; gap:8px}
-  .viewer .btn{background:#fff; color:var(--ink); border-color:#fff}
-  .viewer .btn:hover{background:#e7ebe6; border-color:#e7ebe6}
+  .viewer .btn{background:#fff; color:var(--ink); border-color:#fff; border-radius:12px}
+  .viewer .btn:hover{background:#e9eeea; border-color:#e9eeea}
   .viewer .btn.ghost{background:transparent; color:#fff; border-color:#5d6b64}
   .viewer .btn.ghost:hover{background:rgba(255,255,255,.1); border-color:#8b9a93}
   .viewer .close{
-    position:absolute; top:12px; right:16px; background:transparent; border:0;
-    color:#fff; font-size:28px; line-height:1; cursor:pointer;
+    position:absolute; top:calc(12px + env(safe-area-inset-top)); right:14px; width:38px; height:38px;
+    background:rgba(255,255,255,.12); border:0; border-radius:999px;
+    color:#fff; font-size:22px; line-height:1; cursor:pointer;
   }
+
+  /* ---------- bottom tab bar ---------- */
+  .tabbar{display:none}
 
   /* ---------- toast ---------- */
   .toast{
-    position:fixed; left:50%; bottom:20px; transform:translate(-50%, 14px);
-    background:var(--ink); color:#fff; font-size:13px; line-height:1.4;
-    padding:10px 16px; border-radius:3px; max-width:min(90vw, 420px);
+    position:fixed; left:50%; bottom:24px; transform:translate(-50%, 14px);
+    background:var(--ink); color:#fff; font-size:12.5px; line-height:1.45; font-weight:500;
+    padding:11px 16px; border-radius:999px; max-width:min(90vw, 420px);
     opacity:0; pointer-events:none; transition:opacity .18s ease, transform .18s ease; z-index:70;
+    box-shadow:0 8px 24px rgba(13,26,21,.18);
   }
   .toast.show{opacity:1; transform:translate(-50%, 0)}
 
   /* ---------- blank state ---------- */
-  .blank{max-width:600px; margin:7vh auto 0}
-  .blank h1{font-size:clamp(30px,4.4vw,48px); line-height:1.02; letter-spacing:-.05em}
-  .blank p{font-size:14.5px; line-height:1.65; color:#2d3d36; margin:16px 0 0; max-width:48ch}
-  .blank-actions{display:flex; gap:10px; margin-top:26px; flex-wrap:wrap}
+  .blank{max-width:600px; margin:6vh auto 0}
+  .blank h1{font-size:clamp(28px,4.6vw,46px); line-height:1.04; letter-spacing:-.05em}
+  .blank p{font-size:14.5px; line-height:1.65; color:#33443d; margin:16px 0 0; max-width:48ch}
+  .blank-actions{display:flex; gap:10px; margin-top:24px; flex-wrap:wrap}
 
-  /* ---------- dialog ---------- */
+  /* ---------- dialogs ---------- */
   dialog{
-    border:1px solid var(--line); border-radius:3px; padding:0;
-    background:var(--sheet); color:var(--ink); width:min(440px,92vw);
+    border:0; border-radius:20px; padding:0;
+    background:var(--surface); color:var(--ink); width:min(460px,92vw);
+    box-shadow:0 24px 60px rgba(13,26,21,.24);
   }
-  dialog::backdrop{background:rgba(15,26,22,.42)}
-  dialog form{padding:22px 24px 20px}
-  dialog h2{margin:0 0 4px; font-size:19px; letter-spacing:-.03em}
-  dialog p.lead{margin:0 0 18px; font-size:12.5px; color:var(--muted); line-height:1.55}
-  .field{margin-bottom:14px}
-  .field label{display:block; font-size:11.5px; color:var(--muted); margin-bottom:5px}
-  .field input{
-    width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:2px;
-    background:#fff; font:inherit; font-size:14px; color:var(--ink);
-  }
+  dialog[open]{animation:popIn .18s ease-out}
+  @keyframes popIn{from{opacity:0; transform:translateY(10px) scale(.99)} to{opacity:1; transform:none}}
+  dialog::backdrop{background:rgba(13,26,21,.45)}
+  dialog form{padding:22px 22px 20px}
+  dialog h2{margin:0 0 6px; font-size:20px; letter-spacing:-.03em}
+  dialog p.lead{margin:0 0 18px; font-size:12.5px; color:var(--muted); line-height:1.6}
+  .field{margin-bottom:14px; min-width:0}
+  .place-row{min-width:0}
+  .field label{display:block; font-size:11.5px; color:var(--muted); margin-bottom:2px}
   .field-row{display:grid; grid-template-columns:1fr 1fr; gap:12px}
-  .update-line{margin:0 0 8px; font-size:13.5px; line-height:1.5}
-  .update-note{margin:0; font-size:12.5px; color:var(--muted); line-height:1.55}
-  dialog .actions{display:flex; justify-content:flex-end; gap:8px; margin-top:8px}
+  .update-line{margin:0 0 8px; font-size:13.5px; line-height:1.55}
+  .update-note{margin:0; font-size:12.5px; color:var(--muted); line-height:1.6}
+  dialog .actions{display:flex; justify-content:flex-end; gap:8px; margin-top:10px}
 
+  /* ---------- mobile ---------- */
   @media (max-width:860px){
     .app{grid-template-columns:1fr; grid-template-rows:auto auto 1fr}
-    .top{flex-wrap:wrap; gap:10px; padding:10px 16px}
-    .top .tagline{display:none}
-    .index{border-right:0; border-bottom:1px solid var(--line); padding:12px 14px 10px; overflow:visible}
-    .index h2{margin-left:2px; margin-bottom:6px}
-    #tripList{display:flex; gap:6px; overflow-x:auto; padding-bottom:4px}
-    .trip{width:auto; white-space:nowrap; border:1px solid var(--line); border-radius:2px; padding:7px 11px}
-    .trip.is-active{border-color:var(--route); border-left-width:1px}
+    .top{gap:10px; padding:10px 16px; padding-top:calc(10px + env(safe-area-inset-top))}
+    .viewswitch{display:none}
+    .trip-chip{display:block}
+    .top #newTripBtn{padding:7px 12px; font-size:12.5px; min-height:34px}
+    .index{border-right:0; padding:10px 16px 12px; overflow:visible; border-bottom:1px solid var(--line)}
+    .index h2{margin:0 0 6px 2px}
+    #tripList{display:flex; gap:8px; overflow-x:auto; padding-bottom:4px}
+    .trip{
+      width:auto; white-space:nowrap; padding:8px 14px; border-radius:999px;
+      background:var(--surface-2); box-shadow:none;
+    }
+    .trip.is-active{background:var(--ink); color:#fff; box-shadow:none}
     .trip-meta{display:none}
-    .sheet{padding:22px 16px 80px}
-    .stats{grid-template-columns:1fr 1fr}
-    .stat:nth-child(3){border-left:0; padding-left:0}
+    .sheet{padding:18px 16px 120px}
+    .screen{flex-direction:column; gap:14px; margin-bottom:16px}
+    .screen .sub{font-size:12.5px}
+    .card{padding:14px 16px; border-radius:20px}
+    .ribbon-scroll{
+      -webkit-mask-image:linear-gradient(90deg, #000 calc(100% - 20px), transparent);
+      mask-image:linear-gradient(90deg, #000 calc(100% - 20px), transparent);
+    }
+    .stats-card{grid-template-columns:1fr 1fr; padding:2px 4px}
+    .stat:nth-child(3){border-left:0}
     .stat:nth-child(n+3){border-top:1px solid var(--line)}
-    .stat b{font-size:24px}
-    .add{grid-template-columns:1fr 1fr}
+    .stat b{font-size:25px}
+    .add{grid-template-columns:1fr 1fr; gap:12px}
     .add button{grid-column:2; justify-self:end}
-    .entry{grid-template-columns:56px minmax(0,1fr) 74px 22px; gap:10px}
-    .trip-head{flex-direction:column; gap:14px}
+    .entry{grid-template-columns:52px minmax(0,1fr) 70px 22px; gap:10px}
     .capture .fields{grid-template-columns:1fr}
-    .rail button{min-height:72px; font-size:12px}
+    .field-row{grid-template-columns:1fr; gap:10px}
+    .rail button{min-height:80px; font-size:12px}
+    .gallery{grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:12px}
+    .viewer{padding:0}
+    .viewer .holder{padding-bottom:150px}
+    .viewer-bar{align-items:stretch}
     .viewer-fields{flex:1 1 100%; max-width:100%}
     .viewer-actions{width:100%; justify-content:flex-end}
+    .viewer .close{top:calc(10px + env(safe-area-inset-top))}
+
+    /* bottom tab bar */
+    .tabbar{
+      display:grid; grid-template-columns:1fr auto 1fr; align-items:center;
+      position:fixed; left:0; right:0; bottom:0; z-index:40;
+      padding:8px 18px calc(8px + env(safe-area-inset-bottom));
+      background:rgba(255,255,255,.92);
+      border-top:1px solid var(--line);
+      backdrop-filter:saturate(170%) blur(18px);
+      -webkit-backdrop-filter:saturate(170%) blur(18px);
+    }
+    .tab{
+      display:flex; flex-direction:column; align-items:center; gap:3px;
+      background:transparent; border:0; padding:6px 4px; cursor:pointer;
+      font-size:11px; font-weight:600; color:var(--muted); border-radius:14px;
+      transition:color .15s ease;
+    }
+    .tab svg{width:23px; height:23px; stroke:currentColor; fill:none; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round}
+    .tab[aria-selected="true"]{color:var(--ink)}
+    .tab[aria-selected="true"] svg{stroke:var(--route)}
+    .fab{
+      width:56px; height:56px; margin-top:-24px;
+      display:grid; place-items:center;
+      background:var(--ink); color:#fff; border:0; border-radius:999px;
+      box-shadow:0 10px 24px rgba(13,26,21,.26); cursor:pointer;
+      transition:transform .12s ease;
+    }
+    .fab:active{transform:scale(.94)}
+    .fab svg{width:24px; height:24px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round}
+    .toast{bottom:calc(88px + env(safe-area-inset-bottom))}
+
+    /* dialogs as bottom sheets */
+    dialog{
+      width:100%; max-width:100%; margin:0; padding:0;
+      position:fixed; left:0; right:0; bottom:0; top:auto;
+      border-radius:24px 24px 0 0;
+      padding-bottom:env(safe-area-inset-bottom);
+    }
+    dialog[open]{animation:sheetUp .22s ease-out}
+    @keyframes sheetUp{from{transform:translateY(24px); opacity:.6} to{transform:none; opacity:1}}
+    dialog::before{
+      content:''; display:block; width:38px; height:4px; border-radius:999px;
+      background:#d7dfda; margin:10px auto 0;
+    }
+    dialog form{padding:14px 20px 20px}
+    dialog .actions{margin-top:14px}
   }
   @media (prefers-reduced-motion:reduce){
     *{animation:none !important; transition:none !important}
@@ -378,12 +461,12 @@
 <div class="app">
   <header class="top">
     <span class="brand">Omo<b>Track</b></span>
+    <span class="trip-chip" id="tripChip"></span>
     <div class="viewswitch" role="tablist" aria-label="Bagian aplikasi">
-      <button role="tab" id="tabTrip" aria-selected="true" aria-controls="sheet" data-view="trip">Trip</button>
-      <button role="tab" id="tabMedia" aria-selected="false" aria-controls="sheet" data-view="media">Foto &amp; video</button>
+      <button role="tab" id="tabTrip" aria-selected="true" data-view="trip">Trip</button>
+      <button role="tab" id="tabMedia" aria-selected="false" data-view="media">Foto &amp; video</button>
     </div>
     <span class="spacer"></span>
-    <span class="tagline">Catat baterai setiap kali berhenti</span>
     <button class="btn ghost small" id="updateBtn" hidden>Update</button>
     <button class="btn small" id="newTripBtn">Trip baru</button>
   </header>
@@ -397,6 +480,20 @@
     <div class="sheet-inner" id="sheet"></div>
   </main>
 </div>
+
+<nav class="tabbar" aria-label="Navigasi utama">
+  <button class="tab" data-view="trip" aria-selected="true">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V7.5A2.5 2.5 0 0 1 6.5 5H19v14"/><path d="M4 19h15"/><path d="M8 9.5h7"/><path d="M8 13h5"/></svg>
+    <span>Catatan</span>
+  </button>
+  <button class="fab" id="quickAdd" aria-label="Catat pemberhentian">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+  </button>
+  <button class="tab" data-view="media" aria-selected="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.4"/><path d="M3 15.5 8.5 11l4 3.4L16 11l5 4.5"/><circle cx="16.5" cy="8.8" r="1.2"/></svg>
+    <span>Album</span>
+  </button>
+</nav>
 
 <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Lihat dokumentasi">
   <button class="close" id="viewerClose" aria-label="Tutup">×</button>
@@ -507,6 +604,14 @@
     var n = Number(s);
     return isFinite(n) ? n : null;
   }
+  function toast(msg){
+    var el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ el.classList.remove('show'); }, 2800);
+  }
   /* Minta satu titik GPS: dipakai untuk titik awal/tujuan trip, catatan, dan dokumentasi. */
   function requestGeo(btn, note, onDone){
     if (!navigator.geolocation){
@@ -530,14 +635,6 @@
         ? 'Izin lokasi ditolak. Aktifkan izin lokasi untuk aplikasi ini, lalu coba lagi.'
         : 'Titik lokasi belum didapat. Cari tempat terbuka dan coba lagi.';
     }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
-  }
-  function toast(msg){
-    var el = document.getElementById('toast');
-    if (!el) return;
-    el.textContent = msg;
-    el.classList.add('show');
-    clearTimeout(toast._t);
-    toast._t = setTimeout(function(){ el.classList.remove('show'); }, 2800);
   }
 
   /* ---------- data ---------- */
@@ -904,16 +1001,24 @@
     view = next === 'media' ? 'media' : 'trip';
     document.getElementById('tabTrip').setAttribute('aria-selected', String(view === 'trip'));
     document.getElementById('tabMedia').setAttribute('aria-selected', String(view === 'media'));
+    document.querySelectorAll('.tabbar .tab').forEach(function(btn){
+      btn.setAttribute('aria-selected', String(btn.dataset.view === view));
+    });
     render();
+    var sheetHost = document.querySelector('.sheet');
+    if (sheetHost) sheetHost.scrollTop = 0;
   }
 
   function renderIndex(){
     var host = document.getElementById('tripList');
+    var chip = document.getElementById('tripChip');
     if (!db.trips.length){
       host.innerHTML = '<p class="empty">Belum ada trip. Buat satu untuk mulai mencatat.</p>';
+      if (chip) chip.textContent = '';
       return;
     }
     var cur = activeTrip();
+    if (chip && cur) chip.textContent = cur.from + ' → ' + cur.to;
     host.innerHTML = db.trips.map(function(t){
       var st = statsOf(t);
       return '<button class="trip' + (cur && t.id === cur.id ? ' is-active' : '') + '" data-trip="' + t.id + '">' +
@@ -1019,7 +1124,7 @@
     var geoLine = geoBits.length ? '<p class="trip-geo">' + geoBits.join('') + '</p>' : '';
 
     host.innerHTML =
-      '<div class="trip-head">' +
+      '<header class="screen">' +
         '<div>' +
           '<h1>' + esc(t.from) + ' → ' + esc(t.to) + '</h1>' +
           '<p class="sub">' +
@@ -1031,26 +1136,28 @@
           geoLine +
         '</div>' +
         '<button class="btn ghost small" data-del-trip>Hapus trip</button>' +
-      '</div>' +
+      '</header>' +
 
-      '<div class="ribbon-scroll"><div class="ribbon">' +
-        '<div class="ribbon-inner">' +
-          '<div class="ribbon-track"></div>' + ribbon +
-        '</div>' +
-      '</div></div>' +
+      '<section class="card ribbon-card">' +
+        '<div class="ribbon-scroll"><div class="ribbon">' +
+          '<div class="ribbon-inner">' +
+            '<div class="ribbon-track"><i style="width:' + (st.totalKm > 0 ? '100%' : '0%') + '"></i></div>' + ribbon +
+          '</div>' +
+        '</div></div>' +
+      '</section>' +
 
-      '<div class="stats">' +
+      '<section class="card stats-card">' +
         '<div class="stat"><b>' + fmt(st.totalKm, 0) + '<small>km</small></b><span>Jarak tercatat</span></div>' +
         '<div class="stat"><b>' + fmt(st.usedPct, 0) + '<small>%</small></b><span>Baterai terkuras' +
           (st.chargedPct > 0 ? ', termasuk +' + fmt(st.chargedPct, 0) + '% dari cas' : '') + '</span></div>' +
         '<div class="stat"><b>' + (st.perKm == null ? '–' : fmt(st.perKm, 2)) + '<small>%/km</small></b><span>Pemakaian rata-rata</span></div>' +
         '<div class="stat"><b>' + (st.remainKm == null ? '–' : fmt(st.remainKm, 0)) + '<small>km</small></b><span>Sisa jangkauan dari ' + fmt(st.nowPct, 0) + '%</span></div>' +
-      '</div>' +
+      '</section>' +
 
       '<h2 class="section-title">Jejak pemberhentian<span>urut jarak tempuh</span></h2>' +
-      '<ol class="log">' + rows + '</ol>' +
+      '<section class="card log-card"><ol class="log">' + rows + '</ol></section>' +
 
-      '<form class="add" id="addForm" autocomplete="off">' +
+      '<form class="card add" id="addForm" autocomplete="off">' +
         '<label>Tempat<span class="place-row">' +
           '<input name="place" required maxlength="60" placeholder="Purwokerto">' +
           '<button type="button" class="mini" id="geoBtn">Tandai lokasi</button>' +
@@ -1063,7 +1170,7 @@
         '<button class="btn" type="submit">Catat</button>' +
         '<p class="geo-note" id="geoNote">Tekan “Tandai lokasi” untuk menyimpan titik GPS pemberhentian ini.</p>' +
       '</form>' +
-      '<p class="hint">Isi “Cas jadi” hanya kalau kamu mengisi daya di tempat itu. Foto dan video tidak dilampirkan ke catatan; ambil lewat tab “Foto &amp; video”, lalu beri tempat dan catatan sendiri di sana.</p>';
+      '<p class="hint">Isi “Cas jadi” hanya kalau kamu mengisi daya di tempat itu. Foto dan video tidak dilampirkan ke catatan; ambil lewat tab Album, lalu beri tempat dan catatan sendiri di sana.</p>';
   }
 
   /* ---------- tampilan dokumentasi (fitur terpisah) ---------- */
@@ -1104,17 +1211,17 @@
       : '<p class="empty-doc">Album trip ini masih kosong. Tekan “Kamera foto” atau “Rekam video” di atas; hasilnya tersimpan di sini, terpisah dari catatan pemberhentian.</p>';
 
     host.innerHTML =
-      '<div class="trip-head">' +
+      '<header class="screen">' +
         '<div>' +
           '<h1>Foto &amp; video</h1>' +
           '<p class="sub">Dokumentasi untuk ' + esc(t.from) + ' → ' + esc(t.to) +
             (t.date ? ', ' + fmtDate(t.date) : '') +
             '. Setiap foto dan video punya tempat, catatan, dan waktunya sendiri, jadi bisa kamu rapikan tanpa mengubah catatan baterai.</p>' +
         '</div>' +
-        '<button class="btn ghost small" data-goto-trip>Buka catatan trip</button>' +
-      '</div>' +
+        '<button class="btn ghost small" data-goto-trip>Buka catatan</button>' +
+      '</header>' +
 
-      '<div class="capture">' +
+      '<section class="card capture">' +
         '<div class="fields">' +
           '<label>Tempat<input id="capPlace" maxlength="40" placeholder="Purwokerto" value="' + esc(draft.place) + '"></label>' +
           '<label>Catatan<input id="capNote" maxlength="90" placeholder="SPKLU di sebelah minimarket" value="' + esc(draft.note) + '"></label>' +
@@ -1129,15 +1236,15 @@
             'Kamera foto' +
           '</button>' +
           '<button type="button" data-cap="video">' +
-            '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="12.5" height="10" rx="1.6"/><path d="M15.5 11.2 21 8.4v7.2l-5.5-2.8z"/></svg>' +
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="12.5" height="10" rx="1.8"/><path d="M15.5 11.2 21 8.4v7.2l-5.5-2.8z"/></svg>' +
             'Rekam video' +
           '</button>' +
           '<button type="button" class="alt" data-cap="gallery">' +
-            '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.6"/><path d="M3 15.5 8.5 11l4 3.4L16 11l5 4.5"/></svg>' +
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.8"/><path d="M3 15.5 8.5 11l4 3.4L16 11l5 4.5"/></svg>' +
             'Dari galeri' +
           '</button>' +
         '</div>' +
-      '</div>' +
+      '</section>' +
 
       '<h2 class="section-title">Album trip ini<span>' +
         (docs.length ? photos + ' foto, ' + videos + ' video' : 'kosong') + '</span></h2>' +
@@ -1197,27 +1304,9 @@
     var capGeo = host.querySelector('#capGeoBtn');
     if (capGeo) capGeo.onclick = function(){
       var chip = host.querySelector('#capGps');
-      if (!navigator.geolocation){
-        chip.textContent = 'Perangkat ini tidak menyediakan layanan lokasi.';
-        return;
-      }
-      chip.textContent = 'Mengambil titik lokasi…';
-      capGeo.disabled = true;
-      navigator.geolocation.getCurrentPosition(function(pos){
-        capGeo.disabled = false;
-        draft.lat = Number(pos.coords.latitude.toFixed(6));
-        draft.lng = Number(pos.coords.longitude.toFixed(6));
-        draft.acc = Math.round(pos.coords.accuracy || 0);
-        chip.innerHTML = '<span class="live">Titik tersimpan</span> ' +
-          draft.lat.toFixed(5) + ', ' + draft.lng.toFixed(5) +
-          (draft.acc ? ', ±' + draft.acc + ' m' : '') +
-          ' <a href="https://www.google.com/maps?q=' + draft.lat + ',' + draft.lng + '" target="_blank" rel="noopener">lihat di peta</a>';
-      }, function(err){
-        capGeo.disabled = false;
-        chip.textContent = err && err.code === 1
-          ? 'Izin lokasi ditolak. Aktifkan izin lokasi aplikasi ini, lalu coba lagi.'
-          : 'Titik lokasi belum didapat. Cari tempat terbuka dan coba lagi.';
-      }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
+      requestGeo(capGeo, chip, function(lat, lng, acc){
+        draft.lat = lat; draft.lng = lng; draft.acc = acc;
+      });
     };
 
     host.querySelectorAll('[data-doc]').forEach(function(card){
@@ -1242,29 +1331,11 @@
     var geoBtn = host.querySelector('#geoBtn');
     if (geoBtn) geoBtn.onclick = function(){
       var note = host.querySelector('#geoNote');
-      if (!navigator.geolocation){
-        note.textContent = 'Perangkat ini tidak menyediakan layanan lokasi.';
-        return;
-      }
-      note.textContent = 'Mengambil titik lokasi…';
-      geoBtn.disabled = true;
-      navigator.geolocation.getCurrentPosition(function(pos){
-        geoBtn.disabled = false;
-        var lat = pos.coords.latitude;
-        var lng = pos.coords.longitude;
-        var acc = Math.round(pos.coords.accuracy || 0);
+      requestGeo(geoBtn, note, function(lat, lng, acc){
         host.querySelector('input[name="lat"]').value = lat.toFixed(6);
         host.querySelector('input[name="lng"]').value = lng.toFixed(6);
         host.querySelector('input[name="acc"]').value = String(acc);
-        note.innerHTML = '<span class="live">Titik tersimpan</span> ' +
-          lat.toFixed(5) + ', ' + lng.toFixed(5) + ' (±' + acc + ' m) ' +
-          '<a href="https://www.google.com/maps?q=' + lat + ',' + lng + '" target="_blank" rel="noopener">lihat di peta</a>';
-      }, function(err){
-        geoBtn.disabled = false;
-        note.textContent = err && err.code === 1
-          ? 'Izin lokasi ditolak. Aktifkan izin lokasi untuk aplikasi ini, lalu coba lagi.'
-          : 'Titik lokasi belum didapat. Cari tempat terbuka dan coba lagi.';
-      }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
+      });
     };
 
     var form = host.querySelector('#addForm');
@@ -1300,6 +1371,9 @@
         at: new Date().toISOString()
       });
       save(); render();
+      var placeInput = document.querySelector('#addForm input[name="place"]');
+      if (placeInput) placeInput.focus();
+      toast('Catatan ' + (String(f.get('place') || '').trim() || 'baru') + ' tersimpan.');
     };
   }
 
@@ -1403,9 +1477,32 @@
     save(); render();
   };
 
-  document.querySelectorAll('.viewswitch [data-view]').forEach(function(btn){
+  document.querySelectorAll('.viewswitch [data-view], .tabbar [data-view]').forEach(function(btn){
     btn.onclick = function(){ setView(btn.dataset.view); };
   });
+
+  /* FAB: langsung ke form catat pemberhentian. */
+  var quickAdd = document.getElementById('quickAdd');
+  if (quickAdd) quickAdd.onclick = function(){
+    if (view !== 'trip') setView('trip');
+    var form = document.getElementById('addForm');
+    if (!form){
+      openTripDialog();
+      return;
+    }
+    form.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    var first = form.querySelector('input[name="place"]');
+    if (first) setTimeout(function(){ first.focus({ preventScroll: true }); }, 120);
+  };
+
+  /* Tombol Back Android: tutup lapisan dulu, baru keluar aplikasi. */
+  window.__omoBack = function(){
+    if (viewer.classList.contains('open')){ closeViewer(); return true; }
+    var openDlg = document.querySelector('dialog[open]');
+    if (openDlg){ openDlg.close(); return true; }
+    if (view !== 'trip'){ setView('trip'); return true; }
+    return false;
+  };
 
   /* ---------- init ---------- */
   var deepLinkAct = null;

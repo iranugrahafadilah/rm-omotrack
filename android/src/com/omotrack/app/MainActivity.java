@@ -10,6 +10,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.provider.MediaStore;
 import android.provider.Settings;
+import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.webkit.GeolocationPermissions;
@@ -58,8 +59,8 @@ public class MainActivity extends Activity {
     private String geoOrigin;
 
     /* Versi aplikasi + sumber info update (ubah ke URL host-mu sendiri). */
-    private static final int VERSION_CODE = 4;
-    private static final String VERSION_NAME = "1.3";
+    private static final int VERSION_CODE = 5;
+    private static final String VERSION_NAME = "1.4";
     private static final String UPDATE_URL =
             "https://raw.githubusercontent.com/iranugrahafadilah/rm-omotrack/main/update/version.json";
 
@@ -68,11 +69,16 @@ public class MainActivity extends Activity {
         super.onCreate(state);
 
         Window window = getWindow();
-        window.setStatusBarColor(0xFF13201C);
-        window.setNavigationBarColor(0xFFE5EAE8);
+        window.setStatusBarColor(0xFFF1F4F1);
+        window.setNavigationBarColor(0xFFF1F4F1);
+        int ui = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+        if (Build.VERSION.SDK_INT >= 26) {
+            ui |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        }
+        window.getDecorView().setSystemUiVisibility(ui);
 
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(0xFFE5EAE8);
+        root.setBackgroundColor(0xFFF1F4F1);
         web = new WebView(this);
         web.setLayoutParams(new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -93,7 +99,7 @@ public class MainActivity extends Activity {
         s.setTextZoom(100);
         s.setGeolocationEnabled(true);
 
-        web.setBackgroundColor(0xFFE5EAE8);
+        web.setBackgroundColor(0xFFF1F4F1);
 
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -182,6 +188,17 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String appVersionName() {
             return VERSION_NAME;
+        }
+
+        /* Dipanggil halaman kalau tombol Back tidak lagi punya lapisan untuk ditutup. */
+        @JavascriptInterface
+        public void closeApp() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    moveTaskToBack(true);
+                }
+            });
         }
 
         @JavascriptInterface
@@ -526,12 +543,22 @@ public class MainActivity extends Activity {
         super.onActivityResult(requestCode, resultCode, data);
     }
 
+    /* Tombol Back: biarkan halaman menutup lapisan yang terbuka lebih dulu. */
     @Override
     public void onBackPressed() {
-        if (web != null && web.canGoBack()) {
-            web.goBack();
+        if (web == null) {
+            super.onBackPressed();
             return;
         }
-        super.onBackPressed();
+        String script = "(function(){try{return (typeof window.__omoBack === 'function' "
+                + "&& window.__omoBack()) ? '1' : '0';}catch(e){return '0';}})()";
+        web.evaluateJavascript(script, new ValueCallback<String>() {
+            @Override
+            public void onReceiveValue(String value) {
+                if (value == null || value.indexOf('1') < 0) {
+                    moveTaskToBack(true);
+                }
+            }
+        });
     }
 }
